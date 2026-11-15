@@ -378,7 +378,7 @@ enum SelfTest {
         print("Studio")
         let stops = StudioDay.stops
         check(stops.map(\.id) == ["tokens-4-breakfast", "mac-4-breakfast", "lumel", "skylocation",
-                                  "clip-4-breakfast", "easy-write"], "roster order matches the site")
+                                  "anonymax", "clip-4-breakfast", "easy-write"], "roster order matches the site")
         let minutes = stops.map { s -> Int in
             let p = s.time.split(separator: ":").compactMap { Int($0) }
             return p.count == 2 ? p[0] * 60 + p[1] : -1

@@ -2337,12 +2337,22 @@
         }
       }
     },
-    "Six apps, one standard: privacy-first, no accounts, built in Germany.": {
+    "Seven apps, one standard: privacy-first, no accounts, built in Germany.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sechs Apps, ein Standard: Privatsphäre zuerst, keine Konten, entwickelt in Deutschland."
+            "value": "Sieben Apps, ein Standard: Privatsphäre zuerst, keine Konten, entwickelt in Deutschland."
+          }
+        }
+      }
+    },
+    "Hide faces, plates and text before you share.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesichter, Kennzeichen und Text verbergen, bevor du teilst."
           }
         }
       }

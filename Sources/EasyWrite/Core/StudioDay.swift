@@ -50,6 +50,10 @@ enum StudioDay {
              name: "SkyLocation", platform: "iOS · Android",
              tagline: String(localized: "Know where you are — without internet or signal."),
              imageName: "studio_icon_sky", site: "https://www.skylocation.app"),
+        Stop(id: "anonymax", time: "16:30",
+             name: "AnonyMax", platform: "macOS · iOS",
+             tagline: String(localized: "Hide faces, plates and text before you share."),
+             imageName: "studio_icon_anonymax", site: "https://anonymax.app"),
         Stop(id: "clip-4-breakfast", time: "18:20",
              name: "Clip 4 Breakfast", platform: "macOS",
              tagline: String(localized: "The clipboard manager that never slows your Mac down."),
@@ -64,7 +68,7 @@ enum StudioDay {
     static let currentID = "easy-write"
 
     /// The sub-line shown when nothing is hovered.
-    static let defaultSubline = String(localized: "Six apps, one standard: privacy-first, no accounts, built in Germany.")
+    static let defaultSubline = String(localized: "Seven apps, one standard: privacy-first, no accounts, built in Germany.")
 
     /// What the trailing dashed slot says when hovered.
     static let moreSubline = String(localized: "Chime · Minimizer · Unfold AI · Tank Alert · Nudge · Models 4 Breakfast, and more.")

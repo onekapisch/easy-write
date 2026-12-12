@@ -105,6 +105,20 @@ enum Snapshots {
         reader.showOriginal = false
         await shoot(Wallpaper { ReaderCard(model: reader, panel: nil) }, "d-reader-long", dir)
 
+        // D2 · Screen Translate result card
+        reader.header = .translation(from: Languages.named("de").displayName, to: Languages.named("en").displayName)
+        reader.fromScreen = true
+        reader.text = "Due to the strike, most regional trains will not run on Monday. Please check your connection in the app before you leave."
+        reader.original = "Wegen des Streiks fallen am Montag die meisten Regionalzüge aus. Bitte prüfen Sie Ihre Verbindung vor der Abfahrt in der App."
+        reader.canReplace = false
+        reader.showOriginal = true
+        await shoot(Wallpaper { ReaderCard(model: reader, panel: nil) }, "d-reader-screen", dir)
+        reader.fromScreen = false
+        reader.showOriginal = false
+
+        // G · Screen Translate overlay, on a synthetic screen read by the real text recognition
+        await screenOverlay(dir)
+
         // E · Welcome
         await shoot(WelcomeView(state: noAccess, store: store, close: {}), "e-welcome-access", dir, dark: true)
         await shoot(WelcomeView(state: preparing, store: store, close: {}), "e-welcome-model", dir, dark: true)
@@ -125,6 +139,31 @@ enum Snapshots {
                     "f-settings-studio-dark", dir, dark: true, size: NSSize(width: 900, height: 560))
 
         print("Snapshots written to \(dir)")
+    }
+
+    private static func screenOverlay(_ dir: String) async {
+        let size = CGSize(width: 1280, height: 800)
+        let renderer = ImageRenderer(content: FakeScreen().frame(width: size.width, height: size.height))
+        renderer.scale = 2
+        guard let image = renderer.cgImage else { return }
+        let blocks = (try? await ScreenText.read(image, pointScale: 2))?.blocks ?? []
+        let english = Languages.named("en").displayName
+
+        let hint = SelectorModel(image: image, scale: 2, targetName: english)
+        await shoot(SelectorCanvas(model: hint), "g-screen-hint", dir, size: size)
+
+        let hover = SelectorModel(image: image, scale: 2, targetName: english)
+        hover.blocks = blocks
+        hover.pointer = CGPoint(x: 330, y: 190)           // inside the article's first paragraph
+        hover.refreshHover()
+        hover.showHint = false
+        await shoot(SelectorCanvas(model: hover), "g-screen-hover", dir, size: size)
+
+        let drag = SelectorModel(image: image, scale: 2, targetName: english)
+        drag.selection = CGRect(x: 826, y: 518, width: 290, height: 68)   // the video subtitle
+        drag.showHint = false
+        await shoot(SelectorCanvas(model: drag), "g-screen-drag", dir, size: size)
+        print("Screen overlay: \(blocks.count) text blocks recognized on the synthetic screen")
     }
 
     /// Renders a view in an off-screen window at 2x and writes a PNG.
@@ -225,5 +264,67 @@ private struct ScreenTop<Content: View>: View {
             content
         }
         .frame(width: 720, height: 150)
+    }
+}
+
+/// A believable desktop for the Screen Translate captures: a German news page and a video with
+/// a subtitle. All text is synthetic.
+private struct FakeScreen: View {
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            LinearGradient(colors: [Color(hex: 0x7E74F1), Color(hex: 0x5B8DEF), Color(hex: 0x59C2E8)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            RadialGradient(colors: [Color(hex: 0xFFC48A), .clear], center: .topLeading, startRadius: 0, endRadius: 520)
+            HStack(spacing: 16) {
+                Image(systemName: "apple.logo")
+                Text("Safari").fontWeight(.bold)
+                Text("Ablage"); Text("Bearbeiten"); Text("Darstellung")
+                Spacer()
+                Text("Mo 9:41")
+            }
+            .font(.system(size: 13)).foregroundStyle(.white.opacity(0.95))
+            .padding(.horizontal, 16).frame(height: 30).background(.black.opacity(0.18))
+            article.offset(x: 60, y: 70)
+            video.offset(x: 720, y: 300)
+        }
+        .environment(\.colorScheme, .light)
+    }
+
+    private var article: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 7) {
+                ForEach([0xFF5F57, 0xFEBC2E, 0x28C840], id: \.self) { Circle().fill(Color(hex: UInt32($0))).frame(width: 12, height: 12) }
+                Spacer()
+            }
+            .padding(12).background(Color(hex: 0xECEAF0))
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Bahnstreik am Montag").font(.system(size: 30, weight: .bold)).foregroundStyle(.black)
+                Text("Wegen des Streiks fallen am Montag die meisten Regionalzüge aus. Bitte prüfen Sie Ihre Verbindung vor der Abfahrt in der App.")
+                    .font(.system(size: 16)).foregroundStyle(Color(hex: 0x222222)).lineSpacing(4)
+                Text("Fernzüge fahren nach einem Notfahrplan. Tickets für den Streiktag bleiben bis Freitag gültig.")
+                    .font(.system(size: 16)).foregroundStyle(Color(hex: 0x222222)).lineSpacing(4)
+            }
+            .padding(24)
+            Spacer()
+        }
+        .frame(width: 560, height: 520)
+        .background(.white)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .shadow(color: .black.opacity(0.25), radius: 20, y: 10)
+    }
+
+    private var video: some View {
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: [Color(hex: 0x2B3A55), Color(hex: 0x111522)], startPoint: .top, endPoint: .bottom)
+            Image(systemName: "play.circle.fill").font(.system(size: 54)).foregroundStyle(.white.opacity(0.35))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text("Ich habe dir doch gesagt,\ndass wir zu spät kommen!")
+                .font(.system(size: 22, weight: .semibold)).foregroundStyle(.white).multilineTextAlignment(.center)
+                .shadow(color: .black, radius: 2)
+                .padding(.bottom, 22)
+        }
+        .frame(width: 500, height: 300)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
     }
 }

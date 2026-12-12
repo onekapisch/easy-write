@@ -22,6 +22,8 @@ final class ReaderPanel {
         @Published var pinned = false
         @Published var speaking = false
         @Published var showOriginal = false
+        /// Read from the screen (Screen Translate) rather than from a selection.
+        @Published var fromScreen = false
     }
 
     /// Room around the card for its shadow.
@@ -34,9 +36,13 @@ final class ReaderPanel {
     private var speechDelegate: SpeechDelegate?
     private var onReplace: (() -> Void)?
 
+    /// `avoiding` is an area the card must not cover (the text picked on screen): the card goes
+    /// under it, above it, or beside it, whichever fits.
     func show(_ text: String, original: String, header: Header, speechCode: String,
-              canReplace: Bool, at point: NSPoint, onReplace: @escaping () -> Void) {
+              canReplace: Bool, at point: NSPoint, fromScreen: Bool = false, avoiding: NSRect? = nil,
+              onReplace: @escaping () -> Void) {
         stopSpeaking()
+        model.fromScreen = fromScreen
         model.header = header
         model.text = text
         model.original = original
@@ -54,6 +60,9 @@ final class ReaderPanel {
         let size = host.fittingSize
         var origin = NSPoint(x: point.x + 14 - Self.margin, y: point.y - size.height - 10 + Self.margin)
         let screen = NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
+        if let area = avoiding, let vf = screen?.visibleFrame {
+            origin = Self.origin(for: size, avoiding: area, in: vf)
+        }
         if let vf = screen?.visibleFrame {
             origin.x = min(max(origin.x, vf.minX + 8 - Self.margin), vf.maxX - size.width - 8 + Self.margin)
             origin.y = min(max(origin.y, vf.minY + 8 - Self.margin), vf.maxY - size.height - 8 + Self.margin)
@@ -61,6 +70,25 @@ final class ReaderPanel {
         panel.setFrame(NSRect(origin: origin, size: size), display: true)
         panel.orderFrontRegardless()
         scheduleDismiss()
+    }
+
+    /// Card origin (including its shadow margin) next to `area`: below, else above, else to the
+    /// right, else to the left. Clamped to the visible frame by the caller.
+    static func origin(for size: NSSize, avoiding area: NSRect, in vf: NSRect) -> NSPoint {
+        let card = NSSize(width: size.width - margin * 2, height: size.height - margin * 2)
+        let gap: CGFloat = 10
+        let x = min(max(area.minX, vf.minX + 8), vf.maxX - card.width - 8)
+        if area.minY - gap - card.height >= vf.minY + 8 {
+            return NSPoint(x: x - margin, y: area.minY - gap - card.height - margin)
+        }
+        if area.maxY + gap + card.height <= vf.maxY - 8 {
+            return NSPoint(x: x - margin, y: area.maxY + gap - margin)
+        }
+        let y = min(max(area.maxY - card.height, vf.minY + 8), vf.maxY - card.height - 8)
+        if area.maxX + gap + card.width <= vf.maxX - 8 {
+            return NSPoint(x: area.maxX + gap - margin, y: y - margin)
+        }
+        return NSPoint(x: area.minX - gap - card.width - margin, y: y - margin)
     }
 
     func close() {
@@ -205,6 +233,13 @@ struct ReaderCard: View {
             switch model.header {
             case .translation(let from, let to):
                 HStack(spacing: 6) {
+                    if model.fromScreen {
+                        Image(systemName: "text.viewfinder")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(EW.accentText)
+                            .help("Read from the screen")
+                            .accessibilityLabel("Read from the screen")
+                    }
                     if let from {
                         Text(from).foregroundStyle(EW.dim)
                         Image(systemName: "arrow.right").font(.system(size: 9, weight: .bold)).foregroundStyle(EW.faint)
@@ -286,7 +321,8 @@ struct ReaderCard: View {
                 if !model.original.isEmpty {
                     Button { panel?.toggleOriginal() } label: {
                         HStack(spacing: 4) {
-                            Text(model.showOriginal ? "Hide original" : "Original")
+                            Text(model.fromScreen ? (model.showOriginal ? "Hide recognized text" : "Recognized text")
+                                                  : (model.showOriginal ? "Hide original" : "Original"))
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 9, weight: .bold))
                                 .rotationEffect(.degrees(model.showOriginal ? 180 : 0))

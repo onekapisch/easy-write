@@ -17,6 +17,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppState.shared.startMonitoring()
         UpdateController.shared.start()
         LLMTranslator.shared.prewarm()
+        // Screen Translate's text recognizer, off the main thread and out of the way of launch.
+        Task.detached(priority: .utility) {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            await ScreenText.prewarm()
+        }
 
         if !Store.shared.onboardingDone || !AXIsProcessTrusted() {
             WelcomeController.shared.show()
@@ -68,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             (.bar,       { runner.openBar() }),
             (.translate, { runner.translateSmart() }),
             (.read,      { runner.read() }),
+            (.screen,    { runner.translateScreen() }),
             (.formal,    { runner.translate(tone: .formal) }),
             (.informal,  { runner.translate(tone: .informal) }),
             (.natural,   { runner.translate(tone: .natural) }),

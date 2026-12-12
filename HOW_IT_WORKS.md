@@ -112,6 +112,40 @@ pill that starts exactly notch-sized and springs open, so it looks like the notc
 On other displays it's a pill under the menu bar. It respects Reduce Motion, ignores the mouse, and
 every result and problem is announced to VoiceOver.
 
+## 5b. Screen Translate: reading text that isn't selectable
+
+For text no app will hand over (an image, a video subtitle, a scanned PDF, a locked app),
+`⌥⇧⌘T` reads the screen instead of the selection. It needs **Screen Recording**, not
+Accessibility, and asks for it only on first use.
+
+1. **Freeze.** `ScreenCaptureKit` takes one still per display at full Retina resolution, without
+   Easy Write's own windows. The overlay shows that frozen frame, so a moving subtitle or a
+   scrolling page holds still. Frames stay in memory, are never written or logged, and are
+   released when the overlay closes.
+2. **Pick.** Drag over any area, or click a paragraph: the whole frozen display is read in the
+   background (about 0.3 s warm on a 3456×2234 frame) so paragraphs light up under the pointer.
+   Esc or a right click cancels. The overlay panels never activate Easy Write, so the app you were
+   in stays in front.
+3. **Read.** Vision's `RecognizeTextRequest` (accurate, language correction, automatic language)
+   reads the picked area at native resolution. Measured choices: the document request split
+   paragraphs in odd places and took tens of seconds to load; upscaling small text fixed some
+   punctuation but turned "i" into "l"; a second pass with the detected language's dictionary
+   gave no gain. One pass at native resolution it is.
+4. **Rebuild the layout.** Vision returns lines. `ScreenText` groups them into blocks by gap,
+   alignment and size (average character width, because accents make a line's box taller),
+   reads blocks top to bottom and columns left to right, joins wrapped lines into sentences
+   (de-hyphenating, no spaces in Chinese, Japanese and Thai) and keeps menu items, list items and
+   headings on their own lines. The model gets whole sentences, which is most of the accuracy.
+5. **Translate.** The normal translation prompt plus a short note: the text came from a
+   screenshot, may contain small recognition slips, separate lines can be separate interface
+   items, and times and dates should read naturally. The result opens in the reader card next to
+   the picked area, never on top of it, with the recognized text one click away.
+
+`EasyWrite --screentest` draws realistic screens (email paragraphs, a subtitle, a settings menu,
+Japanese, a heading over body text, two columns, English into German), reads them with the real
+text recognition and translates them with the real model. It scores recognition by character
+error rate and the translation by meaning checks.
+
 ---
 
 ## 6. Shared actions
@@ -154,12 +188,14 @@ with a retention limit, an off switch, and excluded apps (password managers by d
 
 | File | Responsibility |
 |------|----------------|
-| `main.swift` | Entry point; dev flags `--eval`, `--selftest`, `--snapshots` |
+| `main.swift` | Entry point; dev flags `--eval`, `--selftest`, `--screentest`, `--snapshots` |
 | `AppDelegate.swift` | Status item, hot-key wiring, URL handling |
 | `Core/Runner.swift` | Every flow: capture → model → replace / reader, HUD, history, stats |
 | `Core/LLMTranslator.swift` | Foundation Models jobs, prompts, streaming, long-text pieces, errors |
 | `Core/Replacer.swift` | AX selection capture, target-validated paste, clipboard ownership |
 | `Core/LanguageDetector.swift` | On-device language identification for two-way translate |
+| `Core/ScreenCapture.swift` | Screen Translate: frozen display frames, permission, crop |
+| `Core/ScreenText.swift` | Screen Translate: text recognition and paragraph rebuilding |
 | `Core/Store.swift` | Settings, per-app memory, stats, 1.x migration |
 | `Core/Models.swift` | Tone, actions, glossary terms, history entries, share-link codec |
 | `Core/HistoryStore.swift` | Local history with retention |
@@ -169,7 +205,8 @@ with a retention limit, an off switch, and excluded apps (password managers by d
 | `UI/MenuPanel.swift` | The menu-bar panel |
 | `UI/BarPanel.swift` | The Easy Write Bar |
 | `UI/NotchHUD.swift` | The notch HUD |
-| `UI/ReaderPanel.swift` | Reader card for read mode and popup actions |
+| `UI/ReaderPanel.swift` | Reader card for read mode, popup actions and Screen Translate |
+| `UI/ScreenSelector.swift` | Screen Translate overlay: drag or click-a-paragraph |
 | `UI/WelcomeWindow.swift` | First-run setup and practice swap |
 | `UI/SettingsWindow.swift` | Settings |
 | `UI/ImportAction.swift` | Shared-action import, main menu |

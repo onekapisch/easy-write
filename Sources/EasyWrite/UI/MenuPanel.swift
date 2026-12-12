@@ -226,6 +226,35 @@ struct MenuPanelView: View {
     // MARK: Tiles
 
     private var tiles: some View {
+        VStack(spacing: 8) {
+            screenTile
+            grid
+        }
+    }
+
+    /// Screen Translate gets a full-width row: it is the one entry point that needs no selection.
+    private var screenTile: some View {
+        Button { PanelController.shared.dismiss { Runner.shared.translateScreen() } } label: {
+            HStack(spacing: 9) {
+                IconSquare(symbol: "text.viewfinder", tint: EW.accentText)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Translate from screen").font(.system(size: 12.5, weight: .semibold)).foregroundStyle(EW.text)
+                    Text("Images, videos, PDFs, any app").font(.system(size: 11)).foregroundStyle(EW.dim).lineLimit(1)
+                }
+                Spacer(minLength: 6)
+                if let key = store.shortcut(for: .screen)?.label { Keycap(text: key, size: 10) }
+            }
+            .padding(10)
+            .ewCard()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(state.model != .ready)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var grid: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
             tile("Translate", symbol: "globe", tint: EW.accentText,
                  key: store.shortcut(for: .translate)?.label, line: store.twoWay ? String(localized: "both directions") : String(localized: "into \(target.displayName)")) {

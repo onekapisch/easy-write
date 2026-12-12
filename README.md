@@ -213,8 +213,9 @@ and how shared actions stay safe.
 
 ## Roadmap
 
-**2.1 — Screen Translate:** drag over any part of the screen (an image, a video subtitle, a scanned
-PDF) and read it in your language, on-device. Ideas and PRs welcome — open an [issue](../../issues).
+**Next: Screen Translate (in development).** Drag over any part of the screen, or click a
+paragraph (an image, a video subtitle, a scanned PDF), and read it in your language, on-device.
+2.1 shipped the German interface instead. Ideas and PRs welcome: open an [issue](../../issues).
 
 ## FAQ
 

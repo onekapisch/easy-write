@@ -102,10 +102,18 @@ final class LLMTranslator {
         var notes: String = ""
         /// "Try again": sample more freely so the user doesn't get the same output twice.
         var varied = false
+        /// Text read from the screen by text recognition (Screen Translate), not selected text.
+        var fromScreen = false
 
         @MainActor static func translate(_ lang: Lang, _ tone: Tone, varied: Bool = false) -> Job {
             let s = Store.shared
             return Job(kind: .translate(lang, tone), glossary: s.glossary, notes: s.toneNotes, varied: varied)
+        }
+
+        /// Screen Translate: natural tone, the user's glossary, and a note that the text came
+        /// from a screenshot. The user's style notes are for their own writing, not for reading.
+        @MainActor static func screen(_ lang: Lang) -> Job {
+            Job(kind: .translate(lang, .natural), glossary: Store.shared.glossary, fromScreen: true)
         }
 
         @MainActor static func transform(_ instruction: String, varied: Bool = false) -> Job {
@@ -281,6 +289,7 @@ final class LLMTranslator {
             if let n = lang.note?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty {
                 base += " \(n)"
             }
+            if job.fromScreen { base += "\n\n" + Self.screenNote }
         case .transform(let instruction):
             base = """
             You are a writing assistant. The user selected some text in another app and wants it \
@@ -361,6 +370,18 @@ final class LLMTranslator {
         \(registerBlock)
         """
     }
+
+    /// Added for Screen Translate. Text recognition is very good on screen text, but a few
+    /// characters can still be misread, and interface text arrives as separate short lines.
+    nonisolated static let screenNote = """
+    The text was read from a screenshot by text recognition. It can contain small recognition \
+    mistakes, such as "l" for "i", "0" for "O", a period for a comma, or a word split across a line. \
+    Translate what the text clearly means and quietly correct such mistakes; never mention them. \
+    Separate lines can be separate interface items (buttons, menu entries, labels): translate each \
+    line on its own and keep the same line breaks. Keep names, prices, links and code exactly as \
+    they are. Write times and dates the way a native reader expects (German "18 Uhr" is "6 p.m." \
+    in English).
+    """
 
     private func pronounHint(_ pronoun: String?) -> String {
         guard let p = pronoun, !p.isEmpty else { return "" }

@@ -33,6 +33,14 @@ if CommandLine.arguments.contains("--selftest") {
     RunLoop.main.run()
 }
 
+// Dev tool: `EasyWrite --screentest` reads synthetic screens with the real text recognition
+// and translates them with the real model. No screen capture, no permission needed.
+if CommandLine.arguments.contains("--screentest") {
+    _ = MainActor.assumeIsolated { NSApplication.shared.setActivationPolicy(.accessory) }
+    Task { @MainActor in exit(await ScreenTest.run()) }
+    RunLoop.main.run()
+}
+
 if CommandLine.arguments.contains("--smoketest") {
     Task { @MainActor in exit(await SmokeTest.run()) }
     RunLoop.main.run()

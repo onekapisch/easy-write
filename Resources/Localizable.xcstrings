@@ -394,6 +394,16 @@
         }
       }
     },
+    "Allow Screen Recording for Easy Write, then try again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube Easy Write die Bildschirmaufnahme und versuche es erneut"
+          }
+        }
+      }
+    },
     "Allowed": {
       "localizations": {
         "de": {
@@ -684,6 +694,16 @@
         }
       }
     },
+    "Click to translate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Übersetzen klicken"
+          }
+        }
+      }
+    },
     "Click, then press a new key combination": {
       "localizations": {
         "de": {
@@ -874,6 +894,16 @@
         }
       }
     },
+    "Drag over text, or click a paragraph": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text aufziehen oder Absatz anklicken"
+          }
+        }
+      }
+    },
     "ENTER THE STUDIO ↗": {
       "localizations": {
         "de": {
@@ -930,6 +960,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Easy Write liest den Text, den du auswählst, und setzt das Ergebnis wieder ein. macOS fragt dich einmal danach, unter Datenschutz & Sicherheit → Bedienungshilfen."
+          }
+        }
+      }
+    },
+    "Easy Write couldn’t capture the screen. Check Screen Recording in System Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy Write konnte den Bildschirm nicht aufnehmen. Prüfe die Bildschirmaufnahme in den Systemeinstellungen."
           }
         }
       }
@@ -1134,6 +1174,16 @@
         }
       }
     },
+    "Hide recognized text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkannten Text ausblenden"
+          }
+        }
+      }
+    },
     "History": {
       "localizations": {
         "de": {
@@ -1166,6 +1216,16 @@
           "stringUnit": {
             "state": "new",
             "value": "If the text is already in %1$@, %2$@ turns it into %3$@ instead."
+          }
+        }
+      }
+    },
+    "Images, videos, PDFs, any app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder, Videos, PDFs, jede App"
           }
         }
       }
@@ -1476,6 +1536,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch keine Vorschau"
+          }
+        }
+      }
+    },
+    "No text found there. Try a larger area.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort wurde kein Text gefunden. Versuche einen größeren Bereich."
           }
         }
       }
@@ -1906,6 +1976,16 @@
         }
       }
     },
+    "Read from the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Bildschirm gelesen"
+          }
+        }
+      }
+    },
     "Read in your language": {
       "localizations": {
         "de": {
@@ -1922,6 +2002,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Lesemodus übersetzt in diese Sprache, und die Übersetzung in beide Richtungen holt Text in diese Sprache zurück."
+          }
+        }
+      }
+    },
+    "Reading the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm wird gelesen"
           }
         }
       }
@@ -1963,6 +2053,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zuletzt"
+          }
+        }
+      }
+    },
+    "Recognized text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkannter Text"
           }
         }
       }
@@ -2153,6 +2253,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Originale und Ergebnisse auf diesem Mac sichern"
+          }
+        }
+      }
+    },
+    "Screen Translate. Drag over text to translate it into %@, or press Escape to cancel.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirm übersetzen. Ziehe über Text, um ihn zu übersetzen (Zielsprache: %@), oder drücke Escape zum Abbrechen."
           }
         }
       }
@@ -2707,6 +2817,16 @@
         }
       }
     },
+    "Translate an area of the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildschirmbereich übersetzen"
+          }
+        }
+      }
+    },
     "Translate and rewrite without switching apps.": {
       "localizations": {
         "de": {
@@ -2723,6 +2843,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In beide Richtungen übersetzen"
+          }
+        }
+      }
+    },
+    "Translate from screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Bildschirm übersetzen"
           }
         }
       }
@@ -3153,6 +3283,16 @@
         }
       }
     },
+    "from the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vom Bildschirm"
+          }
+        }
+      }
+    },
     "into %@": {
       "localizations": {
         "de": {
@@ -3249,6 +3389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "diese App"
+          }
+        }
+      }
+    },
+    "to cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zum Abbrechen"
           }
         }
       }

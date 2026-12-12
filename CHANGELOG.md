@@ -4,6 +4,19 @@ All notable changes to Easy Write are documented here.
 
 ## Unreleased
 
+### Screen Translate (in development, not released)
+- `⌥⇧⌘T` freezes the screen; drag over any area or click a paragraph that lights up under the
+  pointer, and read it in your language in the reader card. Works on images, video subtitles,
+  scanned PDFs and apps that don't expose their text. Also in the menu panel.
+- On-device text recognition (Vision) with layout rebuilding: wrapped lines become sentences,
+  columns are read in order, menus, lists and headings keep their lines.
+- The translation prompt is told the text came from a screenshot, so it sees past rare
+  recognition slips, keeps interface items on separate lines, and writes times naturally.
+- The reader card opens next to the picked area, never on top of it, with the recognized text
+  one click away. Uses Screen Recording only on first use of the shortcut; frames are never stored.
+- Existing installs get the new shortcut once, only if no other shortcut uses it.
+- `EasyWrite --screentest` checks recognition and translation on synthetic screens.
+
 ### Marketing research, 2026-10-25
 - Adapted the owner's r/macapps draft to Problem/Comparison/Pricing with the [OS] title
   prefix, verified shortcut wording and fair DeepL comparison. Flagged unverified main-feed

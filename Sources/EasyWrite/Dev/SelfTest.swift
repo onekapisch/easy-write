@@ -16,6 +16,9 @@ enum SelfTest {
         actionLinks()
         migration()
         barSearch()
+        screenLayout()
+        screenPlacement()
+        screenShortcut()
         studio()
         privacyDefaults()
         clipboardOwnership()
@@ -410,6 +413,96 @@ enum SelfTest {
     }
 
     // MARK: Bar search
+
+    private static func screenLayout() {
+        print("Screen Translate layout")
+        typealias L = ScreenText.Line
+        func line(_ t: String, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat = 16) -> L {
+            L(text: t, rect: CGRect(x: x, y: y, width: w, height: h))
+        }
+        func text(_ lines: [L]) -> String { ScreenText.Reading(blocks: ScreenText.blocks(from: lines)).text }
+
+        check(text([line("Die Lieferung verzögert sich leider um zwei Tage, weil", 20, 20, 360),
+                    line("unser Lager geschlossen war.", 20, 40, 200)])
+              == "Die Lieferung verzögert sich leider um zwei Tage, weil unser Lager geschlossen war.",
+              "wrapped lines become one sentence")
+        check(text([line("Die Lieferung ver-", 20, 20, 300), line("zögert sich leider.", 20, 40, 300)])
+              == "Die Lieferung verzögert sich leider.", "a word split with a hyphen is joined")
+        check(text([line("Unser Kunden-", 20, 20, 300), line("Service hilft.", 20, 40, 300)])
+              == "Unser Kunden-Service hilft.", "a hyphenated compound keeps its hyphen")
+        check(text([line("Ich habe dir doch gesagt,", 300, 500, 240, 26), line("dass wir zu spät kommen!", 296, 530, 250, 26)])
+              == "Ich habe dir doch gesagt, dass wir zu spät kommen!", "a two-line subtitle is one sentence")
+        check(text([line("Erster Absatz endet hier.", 20, 20, 300), line("Zweiter Absatz.", 20, 56, 200)])
+              == "Erster Absatz endet hier.\n\nZweiter Absatz.", "a blank line separates paragraphs")
+        check(text([line("Einstellungen", 20, 20, 110), line("Datenschutz", 20, 50, 100),
+                    line("Konto löschen", 20, 80, 115), line("Abmelden", 20, 110, 80)])
+              == "Einstellungen\nDatenschutz\nKonto löschen\nAbmelden", "menu items stay one per line")
+        check(text([line("Datei", 20, 10, 40), line("Bearbeiten", 90, 10, 80), line("Ansicht", 200, 10, 60)])
+              == "Datei\nBearbeiten\nAnsicht", "toolbar labels read left to right")
+        check(text([line("Linke Spalte, erste Zeile", 20, 20, 250), line("rechte Spalte, erste Zeile", 320, 20, 250),
+                    line("und zweite Zeile links.", 20, 40, 230), line("und zweite Zeile rechts.", 320, 40, 240)])
+              == "Linke Spalte, erste Zeile und zweite Zeile links.\n\nrechte Spalte, erste Zeile und zweite Zeile rechts.",
+              "two columns are read one after the other")
+        check(text([line("Lieferstatus", 20, 20, 200, 30), line("Ihr Paket ist unterwegs.", 20, 56, 220)])
+              == "Lieferstatus\nIhr Paket ist unterwegs.", "a heading is not merged into its body")
+        check(text([line("申し訳ございませんが、配送が二日遅れます。発", 20, 20, 300), line("送され次第ご連絡いたします。", 20, 40, 200)])
+              == "申し訳ございませんが、配送が二日遅れます。発送され次第ご連絡いたします。",
+              "Japanese lines join without a space")
+        check(text([line("Bitte beachten Sie:", 20, 20, 160), line("• Rückgabe in 30 Tagen", 20, 40, 200),
+                    line("• Versand kostenlos", 20, 60, 180)])
+              == "Bitte beachten Sie:\n• Rückgabe in 30 Tagen\n• Versand kostenlos", "list items keep their lines")
+        check(text([line("Der Zug nach Berlin fährt mit zehn Minuten", 359, 23, 278, 14),
+                    line("Verspätung ab Gleis 7.", 356, 38, 149, 24)])
+              == "Der Zug nach Berlin fährt mit zehn Minuten Verspätung ab Gleis 7.",
+              "a line made taller by umlauts still continues its paragraph")
+        check(ScreenText.clean("Einstellungen \u{FFFE} Datenschutz") == "Einstellungen  Datenschutz",
+              "unreadable-glyph markers are removed")
+        let blocks = ScreenText.blocks(from: [line("Absatz eins.", 20, 20, 200), line("Absatz zwei.", 20, 80, 200)])
+        check(ScreenText.block(at: CGPoint(x: 60, y: 88), in: blocks)?.text == "Absatz zwei.",
+              "a click picks the paragraph under the pointer")
+        check(ScreenText.block(at: CGPoint(x: 600, y: 88), in: blocks) == nil, "a click beside text picks nothing")
+    }
+
+    private static func screenPlacement() {
+        print("Screen Translate card placement")
+        let vf = NSRect(x: 0, y: 0, width: 1440, height: 875)
+        let size = NSSize(width: 384 + ReaderPanel.margin * 2, height: 160 + ReaderPanel.margin * 2)
+        func card(_ o: NSPoint) -> NSRect {
+            NSRect(x: o.x + ReaderPanel.margin, y: o.y + ReaderPanel.margin, width: 384, height: 160)
+        }
+        let middle = NSRect(x: 300, y: 400, width: 500, height: 80)
+        check(!card(ReaderPanel.origin(for: size, avoiding: middle, in: vf)).intersects(middle)
+              && card(ReaderPanel.origin(for: size, avoiding: middle, in: vf)).maxY <= middle.minY,
+              "the card goes under the picked text when there is room")
+        let low = NSRect(x: 300, y: 40, width: 500, height: 80)
+        check(card(ReaderPanel.origin(for: size, avoiding: low, in: vf)).minY >= low.maxY,
+              "near the bottom edge the card goes above the picked text")
+        let tall = NSRect(x: 100, y: 20, width: 500, height: 840)
+        let side = card(ReaderPanel.origin(for: size, avoiding: tall, in: vf))
+        check(!side.intersects(tall) && vf.contains(side), "next to a tall area the card goes beside it, on screen")
+    }
+
+    private static func screenShortcut() {
+        print("Screen Translate shortcut")
+        let suite = "com.onekapisch.easywrite.selftest.screenshortcut"
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        let d = UserDefaults(suiteName: suite)!
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let screen = Store.defaultShortcuts[.screen]!
+        var map: [String: Store.Shortcut] = ["bar": Store.defaultShortcuts[.bar]!]
+        check(Store.addScreenShortcut(to: &map, actions: [], defaults: d) && map["screen"] == screen,
+              "an existing install gets the screen shortcut once")
+        map["screen"] = nil
+        check(!Store.addScreenShortcut(to: &map, actions: [], defaults: d) && map["screen"] == nil,
+              "a cleared screen shortcut stays cleared")
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        let d2 = UserDefaults(suiteName: suite)!
+        var taken: [String: Store.Shortcut] = [:]
+        let action = WriteAction(name: "Mine", instruction: "x", output: .popup, shortcut: screen)
+        check(!Store.addScreenShortcut(to: &taken, actions: [action], defaults: d2) && taken["screen"] == nil,
+              "the screen shortcut never takes a key an action already uses")
+        check(screen.label == "⌥⇧⌘T", "the screen shortcut is ⌥⇧⌘T")
+    }
 
     private static func barSearch() {
         print("Bar search")

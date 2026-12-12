@@ -21,13 +21,14 @@ final class Store: ObservableObject {
     /// Global shortcuts that aren't actions. Formal / informal / natural are optional direct
     /// shortcuts; new installs leave them empty and use the Bar or per-app memory instead.
     enum Slot: String, CaseIterable, Identifiable {
-        case bar, translate, read, formal, informal, natural
+        case bar, translate, read, screen, formal, informal, natural
         var id: String { rawValue }
         var title: String {
             switch self {
             case .bar:       String(localized: "Open Easy Write Bar")
             case .translate: String(localized: "Translate (both directions)")
             case .read:      String(localized: "Read in your language")
+            case .screen:    String(localized: "Translate an area of the screen")
             case .formal:    String(localized: "Translate · Formal")
             case .informal:  String(localized: "Translate · Informal")
             case .natural:   String(localized: "Translate · Natural")
@@ -39,6 +40,9 @@ final class Store: ObservableObject {
         .bar:       .init(keyCode: 40, modifiers: KeyDisplay.option | KeyDisplay.cmd),  // ⌥⌘K
         .translate: .init(keyCode: 17, modifiers: KeyDisplay.option | KeyDisplay.cmd),  // ⌥⌘T
         .read:      .init(keyCode: 14, modifiers: KeyDisplay.option | KeyDisplay.cmd),  // ⌥⌘E
+        // ⌥⇧⌘T: Translate, plus Shift for the screen. ⌥⌘S would be easier to remember, but it is
+        // Save All in Xcode and VS Code, and a global shortcut would take it away from them.
+        .screen:    .init(keyCode: 17, modifiers: KeyDisplay.shift | KeyDisplay.option | KeyDisplay.cmd),
     ]
 
     // MARK: Settings
@@ -82,6 +86,7 @@ final class Store: ObservableObject {
         static let historyConsent = "historyExplicitConsentV1"
         static let historyExcluded = "historyExcluded", onboarding = "onboardingDone"
         static let migrated = "migratedFromV1"
+        static let screenShortcutAdded = "screenShortcutAddedV1"
     }
 
     /// Password managers and keychain tools: nothing copied from them is kept in History.
@@ -109,9 +114,16 @@ final class Store: ObservableObject {
         appPreferences = Self.load(d, K.appPrefs) ?? [:]
         glossary = Self.load(d, K.glossary) ?? []
         toneNotes = d.string(forKey: K.notes) ?? ""
-        actions = Self.load(d, K.actions) ?? WriteAction.presets
-        shortcuts = Self.load(d, K.shortcuts)
+        let loadedActions: [WriteAction] = Self.load(d, K.actions) ?? WriteAction.presets
+        actions = loadedActions
+        let savedShortcuts: [String: Shortcut]? = Self.load(d, K.shortcuts)
+        var loadedShortcuts = savedShortcuts
             ?? Dictionary(uniqueKeysWithValues: Self.defaultShortcuts.map { ($0.key.rawValue, $0.value) })
+        if Self.addScreenShortcut(to: &loadedShortcuts, actions: loadedActions, defaults: d), savedShortcuts != nil,
+           let data = try? JSONEncoder().encode(loadedShortcuts) {
+            d.set(data, forKey: K.shortcuts)
+        }
+        shortcuts = loadedShortcuts
         historyEnabled = d.bool(forKey: K.historyConsent) && d.bool(forKey: K.historyOn)
         historyDays = d.object(forKey: K.historyDays) as? Int ?? 7
         historyExcluded = Self.load(d, K.historyExcluded) ?? Self.defaultExcludedApps
@@ -120,6 +132,19 @@ final class Store: ObservableObject {
     }
 
     // MARK: Shortcuts
+
+    /// 2.2 added Screen Translate. Existing installs get its shortcut once, only if nothing
+    /// else uses it; someone who clears it later keeps it cleared. Returns whether it changed.
+    static func addScreenShortcut(to map: inout [String: Shortcut], actions: [WriteAction],
+                                  defaults d: UserDefaults) -> Bool {
+        guard !d.bool(forKey: K.screenShortcutAdded) else { return false }
+        d.set(true, forKey: K.screenShortcutAdded)
+        guard map[Slot.screen.rawValue] == nil, let s = defaultShortcuts[.screen],
+              !map.values.contains(s), !actions.contains(where: { $0.shortcut == s }) else { return false }
+        map[Slot.screen.rawValue] = s
+        return true
+    }
+
     func shortcut(for slot: Slot) -> Shortcut? { shortcuts[slot.rawValue] }
 
     func setShortcut(_ s: Shortcut?, for slot: Slot) { shortcuts[slot.rawValue] = s }

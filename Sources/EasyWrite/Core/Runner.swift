@@ -89,6 +89,86 @@ final class Runner {
                 memory: nil, delivery: .reader(header, speech: target.code, editable: replacer.focusedIsEditable()))
     }
 
+    /// ⌥⇧⌘T. Freeze the screen, let the user pick an area or a paragraph, read it with on-device
+    /// text recognition and show it in your language. Needs Screen Recording, not Accessibility.
+    func translateScreen() {
+        if AppState.shared.busy {
+            currentJob?.cancel()
+            hud.problem(String(localized: "Stopped"))
+            return
+        }
+        if ScreenSelector.shared.isActive { ScreenSelector.shared.cancel(); return }
+        guard !BarController.shared.isOpen else { return }
+        if let reason = llm.unavailableReason { hud.problem(reason.short); return }
+        guard ScreenCapture.hasPermission else {
+            hud.problem(String(localized: "Allow Screen Recording for Easy Write, then try again"))
+            ScreenCapture.requestPermission()
+            return
+        }
+        let home = Languages.named(store.homeCode)
+        Task { @MainActor in
+            let frames: [ScreenCapture.Frame]
+            do { frames = try await ScreenCapture.freezeDisplays() } catch {
+                hud.problem(String(localized: "Easy Write couldn’t capture the screen. Check Screen Recording in System Settings."))
+                return
+            }
+            ReaderPanel.shared.close()
+            ScreenSelector.shared.begin(frames, targetName: home.displayName) { pick in
+                guard let pick else { return }
+                let area = pick.globalRect
+                self.translate(pick, from: ScreenCapture.app(at: NSPoint(x: area.midX, y: area.midY)))
+            }
+        }
+    }
+
+    private func translate(_ pick: ScreenSelector.Pick, from app: NSRunningApplication?) {
+        guard let image = ScreenCapture.crop(pick.frame, to: pick.rect) else { return }
+        let scale = pick.frame.scale
+        let area = pick.globalRect
+        AppState.shared.busy = true
+        hud.working(String(localized: "Reading the screen"))
+        currentJob = Task { @MainActor in
+            defer { AppState.shared.busy = false; currentJob = nil }
+            do {
+                let reading = try await ScreenText.read(image, pointScale: scale)
+                try Task.checkCancellation()
+                let text = reading.text
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    hud.problem(String(localized: "No text found there. Try a larger area."))
+                    return
+                }
+                let detected = LanguageDetector.detect(text)
+                let home = Languages.named(store.homeCode)
+                var target = home
+                if let g = detected, g.code == home.code, LanguageDetector.isReliable(g, for: text) {
+                    // Already in your language: show it in the language you write to instead.
+                    let t = Languages.named(store.targetCode)
+                    target = t.code == home.code ? Languages.named("en") : t
+                }
+                let from = detected.flatMap { $0.confidence >= 0.5 ? Languages.named($0.code).displayName : nil }
+                hud.working(target.displayName, detail: String(localized: "from the screen"))
+                let result = try await llm.run(text, job: .screen(target)) { i, n in
+                    self.hud.working(target.displayName, detail: String(localized: "part \(i) of \(n)"))
+                }
+                try Task.checkCancellation()
+                hud.hide()
+                let header = ReaderPanel.Header.translation(from: from == target.displayName ? nil : from,
+                                                            to: target.displayName)
+                ReaderPanel.shared.show(result, original: text, header: header, speechCode: target.code,
+                                        canReplace: false, at: NSPoint(x: area.minX, y: area.minY),
+                                        fromScreen: true, avoiding: area) {}
+                let c = Captured(text: text, app: app, appName: app?.localizedName ?? String(localized: "this app"),
+                                 bundleID: app?.bundleIdentifier, words: LanguageDetector.wordCount(text),
+                                 detected: detected, anchor: area, mouse: NSPoint(x: area.minX, y: area.minY))
+                record(result, c, label: target.displayName, kind: .read, language: target.code, replaced: false)
+            } catch is CancellationError {
+                // the HUD already says "Stopped"
+            } catch {
+                hud.problem(LLMTranslator.describe(error))
+            }
+        }
+    }
+
     func run(_ action: WriteAction) {
         guard let c = capture() else { return }
         let delivery: Delivery = action.output == .replace && !store.previewBeforeReplace

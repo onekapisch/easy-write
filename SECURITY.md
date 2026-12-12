@@ -113,8 +113,17 @@ snapshots. Upgrading an early 2.0 preview requires fresh explicit consent and cl
 | Permission | Why it's needed |
 |---|---|
 | **Accessibility** | To read AX selected text and send a target-validated paste. Apps must expose their selection; unverifiable replacement falls back to review. |
+| **Screen Recording** (optional, unreleased Screen Translate) | Only when you press the Screen Translate shortcut. Easy Write asks the first time you use it and never before. |
 
-Normal app use needs no full-disk access, microphone, camera, contacts, location or screen recording.
+Normal app use needs no full-disk access, microphone, camera, contacts or location. Screen
+Recording is used only by Screen Translate, and only after you press its shortcut:
+
+- One still image per display is taken at that moment, without Easy Write's own windows.
+- The images stay in memory. They are never written to disk, logged, or sent anywhere, and are
+  released when the overlay closes.
+- Text recognition (Vision) and translation (Foundation Models) both run on this Mac.
+- Recognized text follows the normal History rules: off unless you turned History on, and never
+  kept for excluded apps. The app is the owner of the window under the picked area.
 
 The explicit developer command `--launch-assets <directory>` is an exception: it uses existing
 Screen Recording permission to record only its own synthetic demo window with ScreenCaptureKit.

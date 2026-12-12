@@ -52,8 +52,10 @@ enum ScreenCapture {
     }
 
     /// The app that owns the frontmost window under a point (global, bottom-left origin), so
-    /// history names the app the text came from and honors its exclusions (password managers),
-    /// even when that window was behind the active app.
+    /// history names the app the text came from and honors its exclusions. Looks at every
+    /// window layer, so a password manager's menu-bar popover counts as the password manager,
+    /// not as the window behind it. Nil when the owner is system UI or can't be identified;
+    /// the caller then keeps nothing in History.
     static func app(at point: NSPoint) -> NSRunningApplication? {
         guard let primary = NSScreen.screens.first,
               let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
@@ -61,14 +63,24 @@ enum ScreenCapture {
         let p = CGPoint(x: point.x, y: primary.frame.maxY - point.y)   // CoreGraphics: top-left origin
         let own = ProcessInfo.processInfo.processIdentifier
         for w in list {                                                  // front to back
-            guard (w[kCGWindowLayer as String] as? Int) == 0,
+            let layer = w[kCGWindowLayer as String] as? Int ?? 0
+            let alpha = w[kCGWindowAlpha as String] as? Double ?? 1
+            guard layer >= 0, layer < 1_000, alpha > 0.01,            // not the cursor or shields
                   let pid = w[kCGWindowOwnerPID as String] as? pid_t, pid != own,
                   let b = w[kCGWindowBounds as String] as? NSDictionary,
                   let rect = CGRect(dictionaryRepresentation: b), rect.contains(p) else { continue }
-            return NSRunningApplication(processIdentifier: pid)
+            guard let app = NSRunningApplication(processIdentifier: pid),
+                  let id = app.bundleIdentifier, !systemUI.contains(id) else { return nil }
+            return app
         }
         return nil
     }
+
+    /// Menu bar, Dock, Control Center and friends: text read from them isn't from "an app".
+    private static let systemUI: Set<String> = [
+        "com.apple.dock", "com.apple.WindowManager", "com.apple.controlcenter", "com.apple.systemuiserver",
+        "com.apple.notificationcenterui", "com.apple.Spotlight", "com.apple.loginwindow",
+    ]
 
     /// The part of a frame under `rect` (points, top-left origin within that screen).
     static func crop(_ frame: Frame, to rect: CGRect) -> CGImage? {

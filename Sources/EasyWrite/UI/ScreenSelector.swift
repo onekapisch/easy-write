@@ -24,6 +24,7 @@ final class ScreenSelector {
     private(set) var isActive = false
     private var overlays: [Overlay] = []
     private var completion: ((Pick?) -> Void)?
+    private var pending: Task<Void, Never>?
 
     func begin(_ frames: [ScreenCapture.Frame], targetName: String, completion: @escaping (Pick?) -> Void) {
         finish(nil)
@@ -52,7 +53,21 @@ final class ScreenSelector {
 
     func cancel() { finish(nil) }
 
+    /// A short beat so the chosen area visibly locks in before the overlay goes. The task
+    /// belongs to this session: closing or restarting the overlay cancels it.
+    fileprivate func choose(_ pick: Pick) {
+        pending?.cancel()
+        let delay: UInt64 = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 110_000_000
+        pending = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: delay)
+            guard !Task.isCancelled else { return }
+            self?.finish(pick)
+        }
+    }
+
     fileprivate func finish(_ pick: Pick?) {
+        pending?.cancel()
+        pending = nil
         for o in overlays { o.close() }
         overlays.removeAll()
         isActive = false
@@ -119,13 +134,7 @@ private final class Overlay {
     }
 
     private func pick(_ rect: CGRect) {
-        let pick = ScreenSelector.Pick(frame: frame, rect: rect)
-        // A short beat so the chosen area visibly locks in before the overlay goes.
-        let delay: UInt64 = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 110_000_000
-        Task { @MainActor [weak selector] in
-            try? await Task.sleep(nanoseconds: delay)
-            selector?.finish(pick)
-        }
+        selector?.choose(ScreenSelector.Pick(frame: frame, rect: rect))
     }
 
     func close() {
@@ -206,6 +215,12 @@ private final class SelectorInputView: NSView {
 
     override func mouseEntered(with event: NSEvent) { onEnter?(); NSCursor.crosshair.set() }
 
+    override func mouseExited(with event: NSEvent) {
+        guard let model, !model.locked else { return }
+        model.pointer = nil
+        model.refreshHover()
+    }
+
     override func mouseMoved(with event: NSEvent) {
         NSCursor.crosshair.set()      // Easy Write stays inactive, so cursor rects alone can't be trusted
         guard let model, !model.locked else { return }
@@ -245,8 +260,10 @@ private final class SelectorInputView: NSView {
         }
     }
 
-    private func lock(_ r: CGRect) {
+    private func lock(_ area: CGRect) {
         guard let model else { return }
+        let r = area.intersection(bounds)              // a padded paragraph can poke past the edge
+        guard !r.isNull, r.width >= 4, r.height >= 4 else { return }
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.1)) {
             model.hover = nil

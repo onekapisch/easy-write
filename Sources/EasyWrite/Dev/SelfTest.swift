@@ -443,6 +443,11 @@ enum SelfTest {
                     line("und zweite Zeile links.", 20, 40, 230), line("und zweite Zeile rechts.", 320, 40, 240)])
               == "Linke Spalte, erste Zeile und zweite Zeile links.\n\nrechte Spalte, erste Zeile und zweite Zeile rechts.",
               "two columns are read one after the other")
+        check(text([line("Links oben, erster Absatz endet.", 20, 100, 250), line("Rechts steht ein langer Absatz,", 320, 100, 250),
+                    line("der über mehrere Zeilen geht,", 320, 120, 240), line("bis ganz nach unten reicht", 320, 140, 230),
+                    line("und hier endet.", 320, 160, 120), line("Links unten, zweiter Absatz.", 20, 160, 230)])
+              == "Links oben, erster Absatz endet.\n\nLinks unten, zweiter Absatz.\n\nRechts steht ein langer Absatz, der über mehrere Zeilen geht, bis ganz nach unten reicht und hier endet.",
+              "a tall column beside two paragraphs is read after both")
         check(text([line("Lieferstatus", 20, 20, 200, 30), line("Ihr Paket ist unterwegs.", 20, 56, 220)])
               == "Lieferstatus\nIhr Paket ist unterwegs.", "a heading is not merged into its body")
         check(text([line("申し訳ございませんが、配送が二日遅れます。発", 20, 20, 300), line("送され次第ご連絡いたします。", 20, 40, 200)])

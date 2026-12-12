@@ -114,7 +114,7 @@ final class Runner {
             }
             ReaderPanel.shared.close()
             ScreenSelector.shared.begin(frames, targetName: home.displayName) { pick in
-                guard let pick else { return }
+                guard let pick, !AppState.shared.busy else { return }
                 let area = pick.globalRect
                 self.translate(pick, from: ScreenCapture.app(at: NSPoint(x: area.midX, y: area.midY)))
             }
@@ -156,11 +156,14 @@ final class Runner {
                                                             to: target.displayName)
                 ReaderPanel.shared.show(result, original: text, header: header, speechCode: target.code,
                                         canReplace: false, at: NSPoint(x: area.minX, y: area.minY),
-                                        fromScreen: true, avoiding: area) {}
+                                        fromScreen: true, avoiding: area, on: pick.frame.screen) {}
                 let c = Captured(text: text, app: app, appName: app?.localizedName ?? String(localized: "this app"),
                                  bundleID: app?.bundleIdentifier, words: LanguageDetector.wordCount(text),
                                  detected: detected, anchor: area, mouse: NSPoint(x: area.minX, y: area.minY))
-                record(result, c, label: target.displayName, kind: .read, language: target.code, replaced: false)
+                // Only with a known source app, so History's exclusions can apply.
+                if app != nil {
+                    record(result, c, label: target.displayName, kind: .read, language: target.code, replaced: false)
+                }
             } catch is CancellationError {
                 // the HUD already says "Stopped"
             } catch {
@@ -254,6 +257,8 @@ final class Runner {
             hud.problem(String(localized: "Stopped"))
             return nil
         }
+        // Another Easy Write shortcut while the screen overlay is up closes the overlay.
+        if ScreenSelector.shared.isActive { ScreenSelector.shared.cancel(); return nil }
         guard !BarController.shared.isOpen else { return nil }
         guard AXIsProcessTrusted() else {
             hud.problem(String(localized: "Easy Write needs Accessibility"))

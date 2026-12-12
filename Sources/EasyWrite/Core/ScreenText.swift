@@ -141,10 +141,21 @@ enum ScreenText {
     private static func readingOrder(_ blocks: [Block]) -> [Block] {
         var rest = blocks.sorted { $0.rect.minY < $1.rect.minY }
         var out: [Block] = []
+        func shareRows(_ a: Block, _ b: Block) -> Bool {
+            let overlap = min(a.rect.maxY, b.rect.maxY) - max(a.rect.minY, b.rect.minY)
+            return overlap > 0.5 * min(a.rect.height, b.rect.height)
+        }
         while let first = rest.first {
-            let band = rest.filter { b in
-                let overlap = min(first.rect.maxY, b.rect.maxY) - max(first.rect.minY, b.rect.minY)
-                return overlap > 0.5 * min(first.rect.height, b.rect.height)
+            // Grow the band until it is closed: a tall right-hand paragraph pulls in every
+            // left-hand paragraph beside it, so columns are read one after the other.
+            var band = [first]
+            var grew = true
+            while grew {
+                grew = false
+                for b in rest where !band.contains(b) && band.contains(where: { shareRows($0, b) }) {
+                    band.append(b)
+                    grew = true
+                }
             }
             out += band.sorted { a, b in
                 abs(a.rect.minX - b.rect.minX) < 8 ? a.rect.minY < b.rect.minY : a.rect.minX < b.rect.minX

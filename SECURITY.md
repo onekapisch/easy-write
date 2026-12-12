@@ -123,7 +123,9 @@ Recording is used only by Screen Translate, and only after you press its shortcu
   released when the overlay closes.
 - Text recognition (Vision) and translation (Foundation Models) both run on this Mac.
 - Recognized text follows the normal History rules: off unless you turned History on, and never
-  kept for excluded apps. The app is the owner of the window under the picked area.
+  kept for excluded apps. The app is the owner of the frontmost window under the picked area, on
+  any window layer, so a password manager's popover counts as the password manager. If that owner
+  is system UI or can't be identified, nothing is kept.
 
 The explicit developer command `--launch-assets <directory>` is an exception: it uses existing
 Screen Recording permission to record only its own synthetic demo window with ScreenCaptureKit.

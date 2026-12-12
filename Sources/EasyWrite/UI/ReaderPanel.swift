@@ -40,7 +40,7 @@ final class ReaderPanel {
     /// under it, above it, or beside it, whichever fits.
     func show(_ text: String, original: String, header: Header, speechCode: String,
               canReplace: Bool, at point: NSPoint, fromScreen: Bool = false, avoiding: NSRect? = nil,
-              onReplace: @escaping () -> Void) {
+              on display: NSScreen? = nil, onReplace: @escaping () -> Void) {
         stopSpeaking()
         model.fromScreen = fromScreen
         model.header = header
@@ -59,7 +59,7 @@ final class ReaderPanel {
         panel.contentView = host
         let size = host.fittingSize
         var origin = NSPoint(x: point.x + 14 - Self.margin, y: point.y - size.height - 10 + Self.margin)
-        let screen = NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
+        let screen = display ?? NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) } ?? NSScreen.main
         if let area = avoiding, let vf = screen?.visibleFrame {
             origin = Self.origin(for: size, avoiding: area, in: vf)
         }

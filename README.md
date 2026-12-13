@@ -11,7 +11,7 @@ tone you choose (German *Sie* vs *du*, French *vous* vs *tu*, …). Or run your 
 grammar, make it shorter, reply politely. Powered entirely by Apple's **on-device** model (Apple
 Intelligence). **No accounts. No API keys. No cloud.** Your text never leaves your Mac.
 
-**Easy Write 2.1.0.** [Website & download](https://www.onekapisch.com/products/easy-write/) · [Direct DMG](https://github.com/onekapisch/easy-write/releases/download/v2.1.0/EasyWrite-2.1.0.dmg).
+**Easy Write 2.2.0.** [Website & download](https://www.onekapisch.com/products/easy-write/) · [Direct DMG](https://github.com/onekapisch/easy-write/releases/download/v2.2.0/EasyWrite-2.2.0.dmg).
 Developer-ID signed and notarized. Requires Apple Silicon, macOS 26+, and Apple Intelligence ready.
 See [launch status](docs/launch-handoff.md) for verification evidence and compatibility limits.
 
@@ -73,12 +73,12 @@ up, and it understands formality, which a plain dictionary translator can't.
 - ✨ **Actions** — your own instructions on a shortcut, shareable as a link.
 - 🏝️ **Notch HUD** — progress and results right at the top of the screen, with ⌘Z to undo.
 - 📥 **Notarized installer** with optional update checks. A user-initiated Sparkle upgrade from
-  2.0.2 to 2.1.0 is verified on the maintainer’s Mac; unattended updates and clean-Mac installs remain separate.
+  2.1.0 to 2.2.0 is verified on the maintainer’s Mac; unattended updates and clean-Mac installs remain separate.
 
 See the full [changelog](CHANGELOG.md).
 
 2.0.2 fixed selected-text capture in Mail’s rich-text composer while retaining source-window,
-field, range and text checks before replacement. That fix is retained in 2.1.0.
+field, range and text checks before replacement. That fix is retained in 2.2.0.
 See [Mail patch verification](docs/notarization-2.0.2-build28.md).
 
 ### Appearance fix in 2.0.1
@@ -126,18 +126,18 @@ private, nothing to set up, register-aware).
 
 ## ⬇️ Install
 
-**Official manual DMG install (2.1.0, build 30).**
+**Official manual DMG install (2.2.0, build 31).**
 
 1. Quit any running copy of Easy Write or EasyWrite before installing or upgrading.
-2. Download [EasyWrite-2.1.0.dmg](https://github.com/onekapisch/easy-write/releases/download/v2.1.0/EasyWrite-2.1.0.dmg),
+2. Download [EasyWrite-2.2.0.dmg](https://github.com/onekapisch/easy-write/releases/download/v2.2.0/EasyWrite-2.2.0.dmg),
    open it, and drag **Easy Write.app** to **Applications**. Replace the existing copy if prompted.
 3. Launch **Easy Write** from Applications. Grant access in System Settings → Privacy & Security →
    Accessibility. If an old grant no longer works, remove the stale entry and enable the installed copy.
 4. Enable Apple Intelligence and wait until its model is ready. The welcome window checks
    Accessibility and model readiness, then offers a practice swap. Use disposable text first.
 
-The installer is approximately 4 MB. Verify it against the release's
-[SHA-256 checksums](https://github.com/onekapisch/easy-write/releases/download/v2.1.0/SHA256SUMS.txt).
+The installer is approximately 5 MB. Verify it against the release's
+[SHA-256 checksums](https://github.com/onekapisch/easy-write/releases/download/v2.2.0/SHA256SUMS.txt).
 The [product page](https://www.onekapisch.com/products/easy-write/) is the canonical site.
 
 Or with Homebrew (Homebrew 7 asks you to trust a third-party tap once):
@@ -156,7 +156,7 @@ Use the version tag below to build this release.
 ```bash
 git clone https://github.com/onekapisch/easy-write.git
 cd easy-write
-git checkout v2.1.0
+git checkout v2.2.0
 ./setup-signing.sh      # once, if you don't have a Developer ID: keeps the Accessibility grant across rebuilds
 ./build.sh              # compile + bundle + sign → "Easy Write.app"
 cp -R "Easy Write.app" /Applications/
@@ -168,7 +168,7 @@ automatically. Your settings move over automatically. macOS asks for Accessibili
 because the app is now signed by OneKapisch. If the old "EasyWrite" entry is still in
 System Settings → Privacy & Security → Accessibility, remove it, then delete the old
 `EasyWrite.app` from Applications. Optional update checks in 2.0 concern future releases and
-require consent. A user-initiated installed upgrade from 2.0.2 to 2.1.0 is verified on the maintainer's Mac;
+require consent. A user-initiated installed upgrade from 2.1.0 to 2.2.0 is verified on the maintainer's Mac;
 unattended updates and clean-Mac installation remain separate acceptance checks.
 
 ## Usage

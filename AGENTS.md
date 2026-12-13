@@ -77,3 +77,6 @@ The owner-authorized 2.1.0 build 30 was published on 2026-11-13. Public GitHub a
 Homebrew cask and EN/DE website downloads match the accepted candidate. An installed
 2.0.2 build-28 Sparkle upgrade to build 30 passed on the maintainer's Mac; see
 `docs/notarization-2.1.0-build30.md`. Keep clean-Mac and VoiceOver gates separate.
+The owner-authorized 2.2.0 build 31 (Screen Translate) was published on 2026-12-13. Public
+GitHub assets, Homebrew cask and EN/DE website downloads match the accepted candidate; see
+`docs/notarization-2.2.0-build31.md`. Keep clean-Mac and VoiceOver gates separate.

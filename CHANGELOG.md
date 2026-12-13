@@ -48,6 +48,11 @@ All notable changes to Easy Write are documented here.
   and translates them with the real model.
 - Self-tests cover layout rebuilding, reader placement, the new shortcut and the What's New card.
 
+### Release verification
+- Notarized, published and verified 2026-12-13: GitHub release, website (EN/DE), Homebrew and
+  an installed Sparkle upgrade from 2.1.0 build 30 to 2.2.0 build 31 on the maintainer's Mac.
+  See [release evidence](docs/notarization-2.2.0-build31.md).
+
 ## [2.1.0] — 2026-11-13
 
 ### Release verification

@@ -13,12 +13,12 @@ import AppKit
 struct StudioDayStrip: View {
     @State private var hoveredID: String?
 
-    // Eight apps and "much more" side by side. At the Settings window's 900pt minimum the
-    // timeline is about 632pt wide, so slots sit 70pt apart; a 70pt label box keeps every
-    // name and platform line clear of its neighbours.
+    // Eight apps and "much more" side by side. Each label box is as wide as the gap between
+    // slot centres (at most 70pt), so names, platforms and the pill can never reach a
+    // neighbour, however wide the user drags the Settings sidebar.
     private let tile: CGFloat = 38
     private let hereTile: CGFloat = 48
-    private let slotWidth: CGFloat = 70
+    private let maxSlotWidth: CGFloat = 70
 
     // One vertical rhythm, shared by every stop AND by the track. Stops are laid out from a
     // common TOP edge rather than centred, so the current app's larger tile can't lift its time
@@ -74,6 +74,7 @@ struct StudioDayStrip: View {
     private var timeline: some View {
         GeometryReader { geo in
             let width = geo.size.width
+            let slotWidth = min(maxSlotWidth, (width / CGFloat(StudioDay.slotCount)).rounded(.down) - 2)
             ZStack(alignment: .topLeading) {
                 LinearGradient(colors: [EW.pink, EW.accent, EW.accentDeep, Studio.stroke],
                                startPoint: .leading, endPoint: .trailing)
@@ -82,12 +83,12 @@ struct StudioDayStrip: View {
                     .offset(y: trackY)
 
                 ForEach(Array(StudioDay.stops.enumerated()), id: \.element.id) { index, stop in
-                    stopView(stop, isHere: stop.id == StudioDay.currentID)
+                    stopView(stop, isHere: stop.id == StudioDay.currentID, slotWidth: slotWidth)
                         .frame(width: slotWidth)
                         .offset(x: width * StudioDay.fraction(forSlot: index) - slotWidth / 2, y: 0)
                 }
 
-                moreStop
+                moreStop(slotWidth: slotWidth)
                     .frame(width: slotWidth)
                     .offset(x: width * StudioDay.moreFraction - slotWidth / 2, y: 0)
             }
@@ -95,7 +96,7 @@ struct StudioDayStrip: View {
     }
 
     @ViewBuilder
-    private func stopView(_ stop: StudioDay.Stop, isHere: Bool) -> some View {
+    private func stopView(_ stop: StudioDay.Stop, isHere: Bool, slotWidth: CGFloat) -> some View {
         let content = VStack(spacing: 0) {
             Text(stop.time)
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
@@ -116,17 +117,18 @@ struct StudioDayStrip: View {
                 .frame(height: nameBlock, alignment: .top)
                 .padding(.top, nameGap)
             if isHere {
-                // Sized to stay inside its 70pt slot with a few points to spare, so it never
+                // Kept inside its slot (it shrinks a little in a narrow strip), so it never
                 // touches "see them all" beside it. Violet takes white text.
                 Text("YOU ARE HERE")
                     .font(.system(size: 7, weight: .bold, design: .monospaced))
                     .kerning(0.5)
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(0.75)
                     .padding(.horizontal, 5).padding(.vertical, 2.5)
                     .background(Capsule().fill(
                         LinearGradient(colors: [Color(hex: 0x8A6BFF), EW.accentDeep], startPoint: .top, endPoint: .bottom)))
+                    .frame(maxWidth: slotWidth - 2)
                     .padding(.top, 4)
             } else {
                 Text(stop.platform)
@@ -180,7 +182,7 @@ struct StudioDayStrip: View {
     }
 
     /// The end of the day: everything not on the strip, and a real destination.
-    private var moreStop: some View {
+    private func moreStop(slotWidth: CGFloat) -> some View {
         Button {
             if let url = StudioDay.studioURL { NSWorkspace.shared.open(url) }
         } label: {
@@ -309,7 +311,7 @@ extension StudioSettingsView {
         let orange = Color(hex: 0xF3A35C)
         let bone = Color(hex: 0xF5EFE4)
         return Button {
-            if let url = StudioDay.url(for: "anonymax", site: "https://anonymax.app") { NSWorkspace.shared.open(url) }
+            if let url = StudioDay.url(for: "anonymax", site: "https://anonymax.app", surface: "studio-new-on-app-store") { NSWorkspace.shared.open(url) }
         } label: {
             VStack(alignment: .leading, spacing: 11) {
                 HStack(spacing: 12) {
@@ -382,7 +384,7 @@ extension StudioSettingsView {
     /// non-affiliation line, and never "hands full" or "without touching it".
     var handlefreeCard: some View {
         Button {
-            if let url = StudioDay.url(for: "handlefree", site: "https://handlefree.app") { NSWorkspace.shared.open(url) }
+            if let url = StudioDay.url(for: "handlefree", site: "https://handlefree.app", surface: "studio-new-on-app-store") { NSWorkspace.shared.open(url) }
         } label: {
             HStack(spacing: 12) {
                 StudioTile(name: "studio_icon_handlefree", size: 36)

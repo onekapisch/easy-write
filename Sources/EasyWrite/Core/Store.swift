@@ -76,7 +76,7 @@ final class Store: ObservableObject {
     @Published var historyExcluded: [String] { didSet { save(historyExcluded, K.historyExcluded) } }
     @Published var onboardingDone: Bool { didSet { d.set(onboardingDone, forKey: K.onboarding) } }
     /// The 2.2 "What's new" card in the menu panel. Only for people who used Easy Write before
-    /// 2.2; it goes away for good when they close it or first use Screen Translate.
+    /// 2.2 (any 2.x or 1.x install); it goes away for good when they close it or first use Screen Translate.
     @Published private(set) var whatsNewPending: Bool
     @Published private(set) var stats: UsageStats { didSet { save(stats, K.stats) } }
 
@@ -104,6 +104,10 @@ final class Store: ObservableObject {
     init(defaults: UserDefaults = .standard,
          legacy: UserDefaults? = UserDefaults(suiteName: "com.easywrite.translator")) {
         d = defaults
+        // Every 2.x launch has set the migration flag, and 1.x left its own settings behind:
+        // either means this person used Easy Write before this launch.
+        let usedBefore = defaults.object(forKey: K.migrated) != nil
+            || legacy?.object(forKey: "targetLanguageCode") != nil || legacy?.object(forKey: "shortcuts") != nil
         Self.migrateFromV1IfNeeded(into: defaults, from: legacy)
 
         let system = Self.systemLanguageCode()
@@ -131,10 +135,9 @@ final class Store: ObservableObject {
         historyEnabled = d.bool(forKey: K.historyConsent) && d.bool(forKey: K.historyOn)
         historyDays = d.object(forKey: K.historyDays) as? Int ?? 7
         historyExcluded = Self.load(d, K.historyExcluded) ?? Self.defaultExcludedApps
-        let onboarded = d.bool(forKey: K.onboarding)
-        onboardingDone = onboarded
-        // Someone who hasn't finished setup is new: nothing in 2.2 is "new" to them.
-        if !onboarded { d.set(true, forKey: K.whatsNewSeen) }
+        onboardingDone = d.bool(forKey: K.onboarding)
+        // Decided on the first 2.2 launch: a new install has nothing "new" to be shown.
+        if !usedBefore { d.set(true, forKey: K.whatsNewSeen) }
         whatsNewPending = !d.bool(forKey: K.whatsNewSeen)
         stats = Self.load(d, K.stats) ?? UsageStats()
     }

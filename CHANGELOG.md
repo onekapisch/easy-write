@@ -26,7 +26,7 @@ All notable changes to Easy Write are documented here.
 - Screen Translate. Press ⌥⇧⌘T to translate text you can't select: video subtitles, images,
   scanned PDFs and apps that keep their text to themselves. The screen holds still while you
   drag over any area, or click a paragraph that lights up under the pointer. The translation
-  opens beside it, never on top of it, with the recognized text one click away. It is also in
+  opens beside it when the screen has room, with the recognized text one click away. It is also in
   the menu panel.
 - Text recognition runs on your Mac with Apple's Vision, and translation stays on-device.
   Wrapped lines are rejoined into sentences, columns are read in order, and menus, lists and

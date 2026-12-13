@@ -113,10 +113,10 @@ snapshots. Upgrading an early 2.0 preview requires fresh explicit consent and cl
 | Permission | Why it's needed |
 |---|---|
 | **Accessibility** | To read AX selected text and send a target-validated paste. Apps must expose their selection; unverifiable replacement falls back to review. |
-| **Screen Recording** (optional, Screen Translate) | Only when you press the Screen Translate shortcut. Easy Write asks the first time you use it and never before. |
+| **Screen Recording** (optional, Screen Translate) | Only when you start Screen Translate (its shortcut, its menu-panel row or the "Try it" button). Easy Write asks the first time you use it and never before. |
 
 Normal app use needs no full-disk access, microphone, camera, contacts or location. Screen
-Recording is used only by Screen Translate, and only after you press its shortcut:
+Recording is used only by Screen Translate, and only after you start it:
 
 - One still image per display is taken at that moment, without Easy Write's own windows.
 - The images stay in memory. They are never written to disk, logged, or sent anywhere, and are

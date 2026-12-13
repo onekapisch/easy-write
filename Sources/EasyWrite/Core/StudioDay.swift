@@ -91,11 +91,11 @@ enum StudioDay {
 
     /// Outbound link carrying the SAME attribution scheme onekapisch.com uses for its own
     /// cross-links, so a click in an app and a click on the site land in one analytics language.
-    static func url(for target: String, site: String) -> URL? {
+    static func url(for target: String, site: String, surface: String = "about-day-strip") -> URL? {
         var comps = URLComponents(string: site)
         comps?.queryItems = [
             URLQueryItem(name: "source_product", value: currentID),
-            URLQueryItem(name: "surface", value: "about-day-strip"),
+            URLQueryItem(name: "surface", value: surface),
             URLQueryItem(name: "target_product", value: target),
             URLQueryItem(name: "campaign", value: "studio-network"),
             URLQueryItem(name: "placement_version", value: "1"),

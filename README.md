@@ -54,7 +54,7 @@ up, and it understands formality, which a plain dictionary translator can't.
   area or click a paragraph that lights up under the pointer, and the translation opens beside it.
 - **On-device reading:** Apple's text recognition runs on your Mac, wrapped lines become whole
   sentences, columns are read in order, and menus and lists keep their lines.
-- **Screen Recording only when you use it:** Easy Write asks the first time you press the shortcut.
+- **Screen Recording only when you use it:** Easy Write asks the first time you use Screen Translate.
   The still images stay in memory and are never saved, logged or sent.
 
 ### Also included from 2.1

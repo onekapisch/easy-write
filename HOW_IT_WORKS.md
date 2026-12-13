@@ -139,7 +139,7 @@ Accessibility, and asks for it only on first use.
 5. **Translate.** The normal translation prompt plus a short note: the text came from a
    screenshot, may contain small recognition slips, separate lines can be separate interface
    items, and times and dates should read naturally. The result opens in the reader card next to
-   the picked area, never on top of it, with the recognized text one click away.
+   the picked area (beside it whenever the screen has room), with the recognized text one click away.
 
 `EasyWrite --screentest` draws realistic screens (email paragraphs, a subtitle, a settings menu,
 Japanese, a heading over body text, two columns, English into German), reads them with the real

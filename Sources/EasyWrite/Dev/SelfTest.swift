@@ -519,7 +519,7 @@ enum SelfTest {
         check(!Store(defaults: fresh, legacy: nil).whatsNewPending, "a new install sees no What's New card")
         UserDefaults.standard.removePersistentDomain(forName: suite)
         let updated = UserDefaults(suiteName: suite)!
-        updated.set(true, forKey: "onboardingDone")
+        updated.set(true, forKey: "migratedFromV1")       // set by every 2.0 and 2.1 launch
         let s = Store(defaults: updated, legacy: nil)
         check(s.whatsNewPending, "someone updating from 2.1 sees the What's New card")
         s.dismissWhatsNew()

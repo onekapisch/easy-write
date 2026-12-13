@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-/// "From first coffee to lights-out" — the OneKapisch studio, drawn as a day.
+/// "From first coffee to lights-out": the OneKapisch studio, drawn as a day.
 ///
 /// This is the cross-app standard block (spec: `docs/STUDIO-BLOCK.md` in the Tokens 4
 /// Breakfast repo). Every OneKapisch app renders the SAME strip, the studio's apps as stops on
@@ -24,7 +24,7 @@ enum StudioDay {
         /// One-line pitch, swapped into the header sub-line on hover.
         let tagline: String
         /// Tile image. Every stop ships the official studio icon, pre-trimmed and
-        /// squircle-masked by `docs/tools/make-studio-icons.py`, so all seven tiles share one
+        /// squircle-masked by `docs/tools/make-studio-icons.py`, so all the tiles share one
         /// shape and weight.
         let imageName: String
         /// Product site, bare — tracking params are appended by `url(for:site:)`.
@@ -34,9 +34,13 @@ enum StudioDay {
     /// The published day, mirroring onekapisch.com's timeline order and times. Byte-identical
     /// with every other OneKapisch app: when the site's day changes, change it everywhere.
     static let stops: [Stop] = [
+        Stop(id: "handlefree", time: "07:00",
+             name: "Handlefree", platform: "iOS · watchOS",
+             tagline: String(localized: "Skip the handle. One press opens the door you choose, for Tesla."),
+             imageName: "studio_icon_handlefree", site: "https://handlefree.app"),
         Stop(id: "tokens-4-breakfast", time: "07:10",
              name: "Tokens 4 Breakfast", platform: "macOS",
-             tagline: String(localized: "AI usage, spend and limits — live in the menu bar."),
+             tagline: String(localized: "AI usage, spend and limits, live in the menu bar."),
              imageName: "studio_icon_t4b", site: "https://www.tokens4breakfast.app"),
         Stop(id: "mac-4-breakfast", time: "09:30",
              name: "Mac 4 Breakfast", platform: "macOS",
@@ -48,11 +52,11 @@ enum StudioDay {
              imageName: "studio_icon_lumel", site: "https://getlumel.app"),
         Stop(id: "skylocation", time: "14:40",
              name: "SkyLocation", platform: "iOS · Android",
-             tagline: String(localized: "Know where you are — without internet or signal."),
+             tagline: String(localized: "Know where you are, without internet or signal."),
              imageName: "studio_icon_sky", site: "https://www.skylocation.app"),
         Stop(id: "anonymax", time: "16:30",
              name: "AnonyMax", platform: "macOS · iOS",
-             tagline: String(localized: "Hide faces, plates and text before you share."),
+             tagline: String(localized: "Covers faces, plates and personal text in your photos before you share."),
              imageName: "studio_icon_anonymax", site: "https://anonymax.app"),
         Stop(id: "clip-4-breakfast", time: "18:20",
              name: "Clip 4 Breakfast", platform: "macOS",
@@ -68,7 +72,7 @@ enum StudioDay {
     static let currentID = "easy-write"
 
     /// The sub-line shown when nothing is hovered.
-    static let defaultSubline = String(localized: "Seven apps, one standard: privacy-first, no accounts, built in Germany.")
+    static let defaultSubline = String(localized: "Eight apps, one standard: privacy-first, no accounts, built in Germany.")
 
     /// What the trailing dashed slot says when hovered.
     static let moreSubline = String(localized: "Chime · Minimizer · Unfold AI · Tank Alert · Nudge · Models 4 Breakfast, and more.")

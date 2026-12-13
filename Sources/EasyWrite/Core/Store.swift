@@ -75,6 +75,9 @@ final class Store: ObservableObject {
     @Published var historyDays: Int { didSet { d.set(historyDays, forKey: K.historyDays) } }
     @Published var historyExcluded: [String] { didSet { save(historyExcluded, K.historyExcluded) } }
     @Published var onboardingDone: Bool { didSet { d.set(onboardingDone, forKey: K.onboarding) } }
+    /// The 2.2 "What's new" card in the menu panel. Only for people who used Easy Write before
+    /// 2.2; it goes away for good when they close it or first use Screen Translate.
+    @Published private(set) var whatsNewPending: Bool
     @Published private(set) var stats: UsageStats { didSet { save(stats, K.stats) } }
 
     private enum K {
@@ -87,6 +90,7 @@ final class Store: ObservableObject {
         static let historyExcluded = "historyExcluded", onboarding = "onboardingDone"
         static let migrated = "migratedFromV1"
         static let screenShortcutAdded = "screenShortcutAddedV1"
+        static let whatsNewSeen = "whatsNew22Seen"
     }
 
     /// Password managers and keychain tools: nothing copied from them is kept in History.
@@ -127,8 +131,21 @@ final class Store: ObservableObject {
         historyEnabled = d.bool(forKey: K.historyConsent) && d.bool(forKey: K.historyOn)
         historyDays = d.object(forKey: K.historyDays) as? Int ?? 7
         historyExcluded = Self.load(d, K.historyExcluded) ?? Self.defaultExcludedApps
-        onboardingDone = d.bool(forKey: K.onboarding)
+        let onboarded = d.bool(forKey: K.onboarding)
+        onboardingDone = onboarded
+        // Someone who hasn't finished setup is new: nothing in 2.2 is "new" to them.
+        if !onboarded { d.set(true, forKey: K.whatsNewSeen) }
+        whatsNewPending = !d.bool(forKey: K.whatsNewSeen)
         stats = Self.load(d, K.stats) ?? UsageStats()
+    }
+
+    /// Developer captures only: shows the card on a synthetic store.
+    func simulateWhatsNew() { whatsNewPending = true }
+
+    func dismissWhatsNew() {
+        guard whatsNewPending else { return }
+        whatsNewPending = false
+        d.set(true, forKey: K.whatsNewSeen)
     }
 
     // MARK: Shortcuts

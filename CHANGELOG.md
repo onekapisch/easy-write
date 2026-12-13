@@ -4,19 +4,6 @@ All notable changes to Easy Write are documented here.
 
 ## Unreleased
 
-### Screen Translate (in development, not released)
-- `⌥⇧⌘T` freezes the screen; drag over any area or click a paragraph that lights up under the
-  pointer, and read it in your language in the reader card. Works on images, video subtitles,
-  scanned PDFs and apps that don't expose their text. Also in the menu panel.
-- On-device text recognition (Vision) with layout rebuilding: wrapped lines become sentences,
-  columns are read in order, menus, lists and headings keep their lines.
-- The translation prompt is told the text came from a screenshot, so it sees past rare
-  recognition slips, keeps interface items on separate lines, and writes times naturally.
-- The reader card opens next to the picked area, never on top of it, with the recognized text
-  one click away. Uses Screen Recording only on first use of the shortcut; frames are never stored.
-- Existing installs get the new shortcut once, only if no other shortcut uses it.
-- `EasyWrite --screentest` checks recognition and translation on synthetic screens.
-
 ### Marketing research, 2026-10-25
 - Adapted the owner's r/macapps draft to Problem/Comparison/Pricing with the [OS] title
   prefix, verified shortcut wording and fair DeepL comparison. Flagged unverified main-feed
@@ -32,6 +19,34 @@ All notable changes to Easy Write are documented here.
 - Aligned installation version, size, checksum and Mail-fix status with the immutable 2.0.2 release.
 - Documented release-download and repository-traffic counters, including verification/update
   traffic and the absence of app telemetry or Easy Write website click measurement.
+
+## [2.2.0] - 2026-12-13
+
+### Added
+- Screen Translate. Press ⌥⇧⌘T to translate text you can't select: video subtitles, images,
+  scanned PDFs and apps that keep their text to themselves. The screen holds still while you
+  drag over any area, or click a paragraph that lights up under the pointer. The translation
+  opens beside it, never on top of it, with the recognized text one click away. It is also in
+  the menu panel.
+- Text recognition runs on your Mac with Apple's Vision, and translation stays on-device.
+  Wrapped lines are rejoined into sentences, columns are read in order, and menus, lists and
+  headings keep their lines, so the model translates whole thoughts. It also knows the text came
+  from a screenshot, so it sees past rare recognition slips and writes times the way you'd say them.
+- Easy Write asks for Screen Recording the first time you use Screen Translate, never before.
+  Each still image stays in memory, is never saved, logged or sent, and is released when you're done.
+- A "New in 2.2" card in the menu panel for people updating. Close it, or try Screen Translate,
+  and it is gone.
+- Studio: Handlefree and AnonyMax join the day, with a "New on the App Store" section.
+
+### Changed
+- Existing installs get ⌥⇧⌘T once, only if no other shortcut or action already uses it.
+- Studio: Tokens 4 Breakfast shows its new icon.
+
+### Under the hood
+- `EasyWrite --screentest` draws realistic screens (email, subtitle, settings menu, Japanese,
+  heading and body, two columns, English into German), reads them with the real text recognition
+  and translates them with the real model.
+- Self-tests cover layout rebuilding, reader placement, the new shortcut and the What's New card.
 
 ## [2.1.0] — 2026-11-13
 

@@ -13,10 +13,12 @@ import AppKit
 struct StudioDayStrip: View {
     @State private var hoveredID: String?
 
-    // Seven slots side by side; the Settings detail pane is wide enough for all of them at 78pt.
+    // Eight apps and "much more" side by side. At the Settings window's 900pt minimum the
+    // timeline is about 632pt wide, so slots sit 70pt apart; a 70pt label box keeps every
+    // name and platform line clear of its neighbours.
     private let tile: CGFloat = 38
     private let hereTile: CGFloat = 48
-    private let slotWidth: CGFloat = 78
+    private let slotWidth: CGFloat = 70
 
     // One vertical rhythm, shared by every stop AND by the track. Stops are laid out from a
     // common TOP edge rather than centred, so the current app's larger tile can't lift its time
@@ -64,7 +66,7 @@ struct StudioDayStrip: View {
         guard let hoveredID,
               let stop = StudioDay.stops.first(where: { $0.id == hoveredID })
         else { return StudioDay.defaultSubline }
-        return "\(stop.name) — \(stop.tagline)"
+        return "\(stop.name): \(stop.tagline)"
     }
 
     // MARK: Timeline
@@ -114,24 +116,25 @@ struct StudioDayStrip: View {
                 .frame(height: nameBlock, alignment: .top)
                 .padding(.top, nameGap)
             if isHere {
-                // Allowed to exceed its slot: only one stop carries the pill, so it overhangs
-                // empty space rather than a neighbour. Violet takes white text.
+                // Sized to stay inside its 70pt slot with a few points to spare, so it never
+                // touches "see them all" beside it. Violet takes white text.
                 Text("YOU ARE HERE")
                     .font(.system(size: 7, weight: .bold, design: .monospaced))
-                    .kerning(0.7)
+                    .kerning(0.5)
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, 6).padding(.vertical, 2.5)
+                    .padding(.horizontal, 5).padding(.vertical, 2.5)
                     .background(Capsule().fill(
                         LinearGradient(colors: [Color(hex: 0x8A6BFF), EW.accentDeep], startPoint: .top, endPoint: .bottom)))
                     .padding(.top, 4)
             } else {
                 Text(stop.platform)
-                    .font(.system(size: 9, design: .monospaced))
+                    .font(.system(size: 8.5, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: slotWidth - 4)
                     .padding(.top, 3)
             }
             Spacer(minLength: 0)
@@ -201,10 +204,11 @@ struct StudioDayStrip: View {
                     .frame(height: nameBlock, alignment: .top)
                     .padding(.top, nameGap)
                 Text("see them all")
-                    .font(.system(size: 9, design: .monospaced))
+                    .font(.system(size: 8.5, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: slotWidth - 8)
                     .padding(.top, 3)
                 Spacer(minLength: 0)
             }
@@ -214,7 +218,7 @@ struct StudioDayStrip: View {
         .buttonStyle(.plain)
         .onHover { hoveredID = $0 ? "__more" : nil }
         .help("Chime, Minimizer, Unfold AI, Nudge, Models 4 Breakfast and more")
-        .accessibilityLabel("And much more — see every OneKapisch product")
+        .accessibilityLabel("And much more: see every OneKapisch product")
     }
 
     // MARK: Studio bar
@@ -231,7 +235,7 @@ struct StudioDayStrip: View {
             .frame(width: 28, height: 28)
             .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
             .accessibilityHidden(true)
-            Text("\(Text("OneKapisch").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.primary))\(Text(" — privacy-first software studio, built in Germany.").font(.system(size: 11.5)).foregroundStyle(.secondary))")
+            Text("\(Text("OneKapisch").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.primary))\(Text(", a privacy-first software studio, built in Germany.").font(.system(size: 11.5)).foregroundStyle(.secondary))")
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             Spacer(minLength: 6)
@@ -271,17 +275,168 @@ struct StudioSettingsView: View {
                         .font(.system(size: 22, weight: .semibold))
                         .kerning(-0.4)
                         .foregroundStyle(.primary)
-                    Text("Privacy-first apps for Mac, iPhone and the web — designed and built in Germany.")
+                    Text("Privacy-first apps for Mac, iPhone and the web, designed and built in Germany.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 2)
+                sectionLabel("New on the App Store")
+                anonymaxSpotlight
+                handlefreeCard
                 StudioDayStrip()
             }
             .padding(20)
         }
+    }
+}
+
+extension StudioSettingsView {
+    private func sectionLabel(_ key: LocalizedStringKey) -> some View {
+        Text(key)
+            .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+            .kerning(1.4)
+            .textCase(.uppercase)
+            .foregroundStyle(.secondary)
+            .padding(.top, 4)
+    }
+
+    /// AnonyMax, the studio's photo privacy app, gets the one large card. It carries AnonyMax's
+    /// own warm brand and stays dark in both appearances, like a poster. Wording follows the
+    /// Tokens 4 Breakfast Studio page and anonymax.app: no zero-data claims, no prices.
+    var anonymaxSpotlight: some View {
+        let orange = Color(hex: 0xF3A35C)
+        let bone = Color(hex: 0xF5EFE4)
+        return Button {
+            if let url = StudioDay.url(for: "anonymax", site: "https://anonymax.app") { NSWorkspace.shared.open(url) }
+        } label: {
+            VStack(alignment: .leading, spacing: 11) {
+                HStack(spacing: 12) {
+                    StudioTile(name: "studio_icon_anonymax", size: 48)
+                        .shadow(color: Color(hex: 0xF07A2B).opacity(0.35), radius: 8)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("AnonyMax · photo privacy")
+                            .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                            .kerning(1.3).textCase(.uppercase)
+                            .foregroundStyle(orange)
+                        Text("Before you share, AnonyMax it.")
+                            .font(.system(size: 17, weight: .semibold)).kerning(-0.3)
+                            .foregroundStyle(bone)
+                    }
+                    Spacer(minLength: 6)
+                }
+                Text("It finds faces, number plates and personal text in your photos, screenshots and scans, and covers them before you post or send. Then it checks the finished copy again.")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(bone.opacity(0.88))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "eye.slash.fill")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(orange)
+                        .padding(.top, 1)
+                        .accessibilityHidden(true)
+                    Text("Blur is not a cover. Blur can often be read back, so AnonyMax builds each cover from what surrounds the secret, never from the secret.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(bone.opacity(0.66))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 6) {
+                    chip("On your device")
+                    chip("No account")
+                    chip("Mac, iPhone and iPad")
+                    Spacer(minLength: 6)
+                    Text("See AnonyMax ↗")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(Color(hex: 0x201607))
+                        .padding(.horizontal, 11).padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(LinearGradient(colors: [Color(hex: 0xF6A35A), Color(hex: 0xE8742A)],
+                                                 startPoint: .top, endPoint: .bottom)))
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinearGradient(
+                        colors: [Color(hex: 0x3A2414), Color(hex: 0x211C19)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                    RoundedRectangle(cornerRadius: 14, style: .continuous).fill(RadialGradient(
+                        colors: [Color(hex: 0xF07A2B).opacity(0.22), .clear],
+                        center: .topLeading, startRadius: 0, endRadius: 320))
+                }
+            )
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color(hex: 0x8A5228), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .help("anonymax.app")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("AnonyMax. Before you share, AnonyMax it. Opens anonymax.app")
+        .accessibilityAddTraits(.isLink)
+    }
+
+    /// Handlefree, the other new App Store release. "For Tesla" always comes with the
+    /// non-affiliation line, and never "hands full" or "without touching it".
+    var handlefreeCard: some View {
+        Button {
+            if let url = StudioDay.url(for: "handlefree", site: "https://handlefree.app") { NSWorkspace.shared.open(url) }
+        } label: {
+            HStack(spacing: 12) {
+                StudioTile(name: "studio_icon_handlefree", size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "Handlefree")
+                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(.primary)
+                    Text("Skip the handle. One press opens the door you choose, for Tesla.")
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("iPhone and Apple Watch · Bluetooth · No account. Independent app, not affiliated with Tesla, Inc.")
+                        .font(.system(size: 9.5)).foregroundStyle(.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 6)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Studio.card))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Studio.stroke))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .help("handlefree.app")
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isLink)
+    }
+
+    private func chip(_ key: LocalizedStringKey) -> some View {
+        Text(key)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(Color(hex: 0xF5EFE4).opacity(0.86))
+            .lineLimit(1)
+            .padding(.horizontal, 8).padding(.vertical, 3.5)
+            .background(Capsule().fill(Color.white.opacity(0.07)))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.11), lineWidth: 1))
+    }
+}
+
+/// A pre-masked studio tile (see `StudioDay.image`): no clip, no stroke, depth from a shadow.
+private struct StudioTile: View {
+    let name: String
+    let size: CGFloat
+    var body: some View {
+        Group {
+            if let image = StudioDay.image(name) { Image(nsImage: image).resizable().interpolation(.high) }
+            else { Color.clear }
+        }
+        .frame(width: size, height: size)
+        .shadow(color: .black.opacity(0.45), radius: 3, y: 1)
+        .accessibilityHidden(true)
     }
 }
 

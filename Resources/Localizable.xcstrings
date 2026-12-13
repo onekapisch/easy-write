@@ -15,16 +15,6 @@
         }
       }
     },
-    " — privacy-first software studio, built in Germany.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " — Software-Studio mit Fokus auf Privatsphäre, aus Deutschland."
-          }
-        }
-      }
-    },
     " ▍": {
       "localizations": {},
       "shouldTranslate": false
@@ -200,6 +190,16 @@
       "localizations": {},
       "shouldTranslate": false
     },
+    ", a privacy-first software studio, built in Germany.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", ein Software-Studio mit Fokus auf Privatsphäre, aus Deutschland."
+          }
+        }
+      }
+    },
     "1 day": {
       "localizations": {
         "de": {
@@ -244,12 +244,12 @@
         }
       }
     },
-    "AI usage, spend and limits — live in the menu bar.": {
+    "AI usage, spend and limits, live in the menu bar.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Nutzung, Kosten und Limits — live in der Menüleiste."
+            "value": "KI-Nutzung, Kosten und Limits, live in der Menüleiste."
           }
         }
       }
@@ -444,12 +444,32 @@
         }
       }
     },
-    "And much more — see every OneKapisch product": {
+    "And much more: see every OneKapisch product": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Und vieles mehr — alle OneKapisch-Produkte ansehen"
+            "value": "Und vieles mehr: alle OneKapisch-Produkte ansehen"
+          }
+        }
+      }
+    },
+    "AnonyMax · photo privacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AnonyMax · Foto-Privatsphäre"
+          }
+        }
+      }
+    },
+    "AnonyMax. Before you share, AnonyMax it. Opens anonymax.app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AnonyMax. Vor dem Teilen: erst AnonyMax. Öffnet anonymax.app"
           }
         }
       }
@@ -614,6 +634,26 @@
         }
       }
     },
+    "Before you share, AnonyMax it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Teilen: erst AnonyMax."
+          }
+        }
+      }
+    },
+    "Blur is not a cover. Blur can often be read back, so AnonyMax builds each cover from what surrounds the secret, never from the secret.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weichzeichnen ist keine Abdeckung. Unscharfes lässt sich oft zurücklesen, darum baut AnonyMax jede Abdeckung aus der Umgebung des Geheimnisses, nie aus dem Geheimnis selbst."
+          }
+        }
+      }
+    },
     "Brighter than macOS allows. Darker than its minimum.": {
       "localizations": {
         "de": {
@@ -724,6 +764,16 @@
         }
       }
     },
+    "Close What’s New": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuigkeiten schließen"
+          }
+        }
+      }
+    },
     "Command": {
       "localizations": {
         "de": {
@@ -820,6 +870,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das ließ sich nicht ändern: %@"
+          }
+        }
+      }
+    },
+    "Covers faces, plates and personal text in your photos before you share.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deckt Gesichter, Kennzeichen und persönliche Angaben in deinen Fotos ab, bevor du teilst."
           }
         }
       }
@@ -1010,6 +1070,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bearbeiten"
+          }
+        }
+      }
+    },
+    "Eight apps, one standard: privacy-first, no accounts, built in Germany.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acht Apps, ein Standard: Privatsphäre zuerst, keine Konten, entwickelt in Deutschland."
           }
         }
       }
@@ -1270,6 +1340,16 @@
         }
       }
     },
+    "It finds faces, number plates and personal text in your photos, screenshots and scans, and covers them before you post or send. Then it checks the finished copy again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es findet Gesichter, Kennzeichen und persönliche Angaben in deinen Fotos, Bildschirmfotos und Scans und deckt sie ab, bevor du postest oder sendest. Danach prüft es die fertige Kopie noch einmal."
+          }
+        }
+      }
+    },
     "It may be incomplete. Ask the person who shared it to copy the link again.": {
       "localizations": {
         "de": {
@@ -1340,12 +1420,12 @@
         }
       }
     },
-    "Know where you are — without internet or signal.": {
+    "Know where you are, without internet or signal.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wisse, wo du bist — ohne Internet oder Empfang."
+            "value": "Du weißt, wo du bist, ohne Internet oder Empfang."
           }
         }
       }
@@ -1386,6 +1466,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Link kopiert"
+          }
+        }
+      }
+    },
+    "Mac, iPhone and iPad": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac, iPhone und iPad"
           }
         }
       }
@@ -1500,12 +1590,52 @@
         }
       }
     },
+    "New in 2.2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu in 2.2"
+          }
+        }
+      }
+    },
+    "New in 2.2: Translate from the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu in 2.2: Vom Bildschirm übersetzen"
+          }
+        }
+      }
+    },
+    "New on the App Store": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu im App Store"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Weiter"
+          }
+        }
+      }
+    },
+    "No account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Konto"
           }
         }
       }
@@ -1626,6 +1756,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standardmäßig aus. Wenn du es einschaltest, werden Originaltexte und Ergebnisse als lokaler, unverschlüsselter Verlauf gespeichert. Beim Ausschalten wird dieser Verlauf gelöscht. Höchstens %lld Ergebnisse."
+          }
+        }
+      }
+    },
+    "On your device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Gerät"
           }
         }
       }
@@ -1946,12 +2086,12 @@
         }
       }
     },
-    "Privacy-first apps for Mac, iPhone and the web — designed and built in Germany.": {
+    "Privacy-first apps for Mac, iPhone and the web, designed and built in Germany.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privacy-first Apps für Mac, iPhone und Web — entworfen und entwickelt in Deutschland."
+            "value": "Apps für Mac, iPhone und Web mit Fokus auf Privatsphäre, entworfen und entwickelt in Deutschland."
           }
         }
       }
@@ -2287,6 +2427,16 @@
         }
       }
     },
+    "See AnonyMax ↗": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AnonyMax ansehen ↗"
+          }
+        }
+      }
+    },
     "Select All": {
       "localizations": {
         "de": {
@@ -2447,32 +2597,22 @@
         }
       }
     },
-    "Seven apps, one standard: privacy-first, no accounts, built in Germany.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sieben Apps, ein Standard: Privatsphäre zuerst, keine Konten, entwickelt in Deutschland."
-          }
-        }
-      }
-    },
-    "Hide faces, plates and text before you share.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gesichter, Kennzeichen und Text verbergen, bevor du teilst."
-          }
-        }
-      }
-    },
     "Skip for now": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Jetzt überspringen"
+          }
+        }
+      }
+    },
+    "Skip the handle. One press opens the door you choose, for Tesla.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einsteigen, ganz einfach: Ein Druck öffnet die Tür deiner Wahl, für Tesla."
           }
         }
       }
@@ -2573,6 +2713,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stilhinweise"
+          }
+        }
+      }
+    },
+    "Subtitles, images, PDFs and text you can’t select. Drag over it or click a paragraph, and read it in your language.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untertitel, Bilder, PDFs und Text, den du nicht markieren kannst. Zieh darüber oder klick einen Absatz an und lies ihn in deiner Sprache."
           }
         }
       }
@@ -2867,6 +3017,16 @@
         }
       }
     },
+    "Translate from the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Bildschirm übersetzen"
+          }
+        }
+      }
+    },
     "Translate into": {
       "localizations": {
         "de": {
@@ -2989,6 +3149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Try it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausprobieren"
           }
         }
       }
@@ -3299,6 +3469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "vom Bildschirm"
+          }
+        }
+      }
+    },
+    "iPhone and Apple Watch · Bluetooth · No account. Independent app, not affiliated with Tesla, Inc.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone und Apple Watch · Bluetooth · Kein Konto. Unabhängige App, nicht mit Tesla, Inc. verbunden."
           }
         }
       }

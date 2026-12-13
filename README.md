@@ -47,7 +47,17 @@ difference between polite and rude.
 **Easy Write uses the AI already built into macOS 26** — so it's private *and* there's nothing to set
 up, and it understands formality, which a plain dictionary translator can't.
 
-## What's new in 2.1
+## What's new in 2.2
+
+- **Screen Translate** (`⌥⇧⌘T`): translate text you can't select, such as video subtitles, images,
+  scanned PDFs and apps that keep their text to themselves. The screen holds still; drag over any
+  area or click a paragraph that lights up under the pointer, and the translation opens beside it.
+- **On-device reading:** Apple's text recognition runs on your Mac, wrapped lines become whole
+  sentences, columns are read in order, and menus and lists keep their lines.
+- **Screen Recording only when you use it:** Easy Write asks the first time you press the shortcut.
+  The still images stay in memory and are never saved, logged or sent.
+
+### Also included from 2.1
 
 - **German interface:** menus, Settings, the Bar, reader and notifications follow your Mac's language.
 - **Localized names and counts:** language choices, built-in actions and word counts appear in English or German.
@@ -213,9 +223,8 @@ and how shared actions stay safe.
 
 ## Roadmap
 
-**Next: Screen Translate (in development).** Drag over any part of the screen, or click a
-paragraph (an image, a video subtitle, a scanned PDF), and read it in your language, on-device.
-2.1 shipped the German interface instead. Ideas and PRs welcome: open an [issue](../../issues).
+2.2 shipped Screen Translate. What comes next is shaped by what people ask for, so ideas and PRs
+are welcome: open an [issue](../../issues).
 
 ## FAQ
 

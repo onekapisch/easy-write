@@ -380,7 +380,7 @@ enum SelfTest {
     private static func studio() {
         print("Studio")
         let stops = StudioDay.stops
-        check(stops.map(\.id) == ["tokens-4-breakfast", "mac-4-breakfast", "lumel", "skylocation",
+        check(stops.map(\.id) == ["handlefree", "tokens-4-breakfast", "mac-4-breakfast", "lumel", "skylocation",
                                   "anonymax", "clip-4-breakfast", "easy-write"], "roster order matches the site")
         let minutes = stops.map { s -> Int in
             let p = s.time.split(separator: ":").compactMap { Int($0) }
@@ -410,6 +410,12 @@ enum SelfTest {
         check(stops.allSatisfy { StudioDay.url(for: $0.id, site: $0.site)?.host != nil }
               && StudioDay.studioURL?.host?.contains("onekapisch") == true, "every link resolves")
         check(stops.allSatisfy { $0.tagline.hasSuffix(".") }, "taglines are all present")
+        let words = ["Six", "Seven", "Eight", "Nine", "Ten"]
+        check(stops.count >= 6 && stops.count <= 10
+              && StudioDay.defaultSubline.hasPrefix(words[stops.count - 6] + " apps"),
+              "the strip's sub-line counts the apps on it")
+        check(!(stops.map(\.tagline) + [StudioDay.defaultSubline, StudioDay.moreSubline]).contains { $0.contains("—") },
+              "no em dashes in studio copy")
     }
 
     // MARK: Bar search
@@ -507,6 +513,17 @@ enum SelfTest {
         check(!Store.addScreenShortcut(to: &taken, actions: [action], defaults: d2) && taken["screen"] == nil,
               "the screen shortcut never takes a key an action already uses")
         check(screen.label == "⌥⇧⌘T", "the screen shortcut is ⌥⇧⌘T")
+
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        let fresh = UserDefaults(suiteName: suite)!
+        check(!Store(defaults: fresh, legacy: nil).whatsNewPending, "a new install sees no What's New card")
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        let updated = UserDefaults(suiteName: suite)!
+        updated.set(true, forKey: "onboardingDone")
+        let s = Store(defaults: updated, legacy: nil)
+        check(s.whatsNewPending, "someone updating from 2.1 sees the What's New card")
+        s.dismissWhatsNew()
+        check(!Store(defaults: updated, legacy: nil).whatsNewPending, "a closed What's New card stays closed")
     }
 
     private static func barSearch() {

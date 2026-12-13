@@ -57,6 +57,14 @@ enum Snapshots {
                                "a-popover-\(dark ? "dark" : "light")", dir, dark: dark)
         }
 
+        // A2 · The 2.2 What's New card, as someone updating from 2.1 sees it
+        store.simulateWhatsNew()
+        for dark in [false, true] {
+            await shoot(Wallpaper { MenuPanelView(store: store, state: ready, history: history, updates: updates) },
+                        "a-panel-whatsnew-\(dark ? "dark" : "light")", dir, dark: dark)
+        }
+        store.dismissWhatsNew()
+
         // B · Bar, with a finished preview
         let sample = Runner.Captured(text: "Can you send me your address before Friday?", app: nil, appName: "Slack",
                                      bundleID: "com.tinyspeck.slackmacgap", words: 8,
@@ -137,6 +145,11 @@ enum Snapshots {
         studioNav.page = .studio
         await shoot(SettingsView(nav: studioNav, store: store, history: history, updates: updates, recorder: .shared),
                     "f-settings-studio-dark", dir, dark: true, size: NSSize(width: 900, height: 560))
+        for dark in [false, true] {
+            await shoot(SettingsView(nav: studioNav, store: store, history: history, updates: updates, recorder: .shared),
+                        "f-settings-studio-full-\(dark ? "dark" : "light")", dir, dark: dark,
+                        size: NSSize(width: 900, height: 940))
+        }
 
         print("Snapshots written to \(dir)")
     }

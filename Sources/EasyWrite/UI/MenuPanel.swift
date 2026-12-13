@@ -63,6 +63,7 @@ struct MenuPanelView: View {
     var body: some View {
         VStack(spacing: 10) {
             header
+            if store.whatsNewPending { whatsNew }
             stats
             primary
             languageCard
@@ -230,6 +231,79 @@ struct MenuPanelView: View {
             screenTile
             grid
         }
+    }
+
+    /// Shown once to people updating from 2.1: the one new thing, how to start it, and a way
+    /// to close it. Closing or trying it retires the card for good.
+    private var whatsNew: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: "text.viewfinder")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(LinearGradient(colors: [Color(hex: 0x8A6BFF), EW.accentDeep],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .shadow(color: EW.accent.opacity(0.45), radius: 8, y: 2)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("New in 2.2")
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .kerning(1.2).textCase(.uppercase)
+                    .foregroundStyle(EW.accentText)
+                Text("Translate from the screen")
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(EW.text)
+                Text("Subtitles, images, PDFs and text you can’t select. Drag over it or click a paragraph, and read it in your language.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(EW.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Button {
+                        store.dismissWhatsNew()
+                        PanelController.shared.dismiss { Runner.shared.translateScreen() }
+                    } label: {
+                        Text("Try it")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12).padding(.vertical, 5)
+                            .background(Capsule().fill(EW.accentFill))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(state.model != .ready)
+                    if let key = store.shortcut(for: .screen)?.label { Keycap(text: key, size: 10) }
+                }
+                .padding(.top, 3)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(EW.cardFill)
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(RadialGradient(
+                    colors: [EW.accent.opacity(0.22), .clear], center: .topLeading, startRadius: 0, endRadius: 260))
+            }
+        )
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .strokeBorder(EW.accent.opacity(0.55), lineWidth: 1))
+        .overlay(alignment: .topTrailing) {
+            Button { withAnimation(.easeOut(duration: 0.18)) { store.dismissWhatsNew() } } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(EW.dim)
+                    .frame(width: 20, height: 20)
+                    .background(Circle().fill(EW.text.opacity(0.07)))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .padding(8)
+            .help("Close")
+            .accessibilityLabel("Close What’s New")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("New in 2.2: Translate from the screen")
     }
 
     /// Screen Translate gets a full-width row: it is the one entry point that needs no selection.

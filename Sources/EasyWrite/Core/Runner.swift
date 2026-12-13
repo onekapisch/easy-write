@@ -113,6 +113,7 @@ final class Runner {
                 return
             }
             ReaderPanel.shared.close()
+            store.dismissWhatsNew()        // they found it
             ScreenSelector.shared.begin(frames, targetName: home.displayName) { pick in
                 guard let pick, !AppState.shared.busy else { return }
                 let area = pick.globalRect
